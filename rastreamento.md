@@ -1,0 +1,107 @@
+# Rastreamento Operacional — MEDE-CLI
+
+Este arquivo registra a trilha cronológica verificável de ciclos, decisões, arquivos afetados, comandos executados e evolução do projeto **MEDE-CLI**, conforme exigido pela Seção 14 do `harness.md`.
+
+---
+
+## Ciclo 001 — Kick-off, Baseline Conceitual e Fundação Arquitetural (v0.1.0)
+
+```text
+Data/hora: 2026-03-15 a 2026-04-17 (Reconstruído a partir de docs/ e git log)
+Solicitação: Concepção do produto MEDE-CLI, criação da baseline documental MEDE e implementação da fundação arquitetural v0.1.0 em TypeScript/Node.js.
+Decisões:
+- Criação do MEDE-CLI como motor operacional da metodologia MEDE sob licença Apache 2.0 (ADR-2026-03-15-01).
+- Evolução documental supervisionada baseada em ciclos causais (mede-cli cycle) e change-sets pendentes com aprovação humana obrigatória.
+- Persistência operacional efêmera em .mede/mede.db (SQLite) com reconstrução de estado a partir dos documentos Markdown (situacao-atual.md).
+- Arquitetura interna modular desacoplada entre CLI, Cycle Engine, Change-Set Engine, Filesystem Engine, LLM Integration e Reconstruction Engine (ADR-2026-03-15-02).
+Arquivos afetados:
+- docs/entendimento-inicial.md
+- docs/visao-e-escopo.md
+- docs/requisitos-funcionais.md
+- docs/requisitos-nao-funcionais.md
+- docs/modelo-de-dados.md
+- docs/situacao-atual.md
+- docs/atas-de-reuniao/ata-2026-03-10-entendimento-inicial.md
+- docs/atas-de-reuniao/ata-2026-03-15-kick-off.md
+- docs/decisoes-arquiteturais/adr-2026-03-15-01-decisoes-iniciais.md
+- docs/decisoes-arquiteturais/adr-2026-03-15-02-arquitetura-interna.md
+- memory-stage-001.md
+Comandos executados:
+- npm install && npm run build (commits 444cbbc..ff75dfc)
+Resultado: Baseline documental completa e protótipo funcional v0.1.0 entregues.
+Pendências: Externalização de prompts, console interativo (REPL), segurança de paths e ampliação da suíte de testes para a v1.0.0.
+```
+
+---
+
+## Ciclo 002 — Consolidação da v1.0.0: REPL, Segurança, Prompts Externalizados e Qualidade
+
+```text
+Data/hora: 2026-06-02 a 2026-06-05 (Reconstruído a partir de CHANGELOG.md e git log)
+Solicitação: Estabilização arquitetural, externalização de prompts multilíngues, adição de REPL e saída --json, proteção contra path traversal e lançamento da v1.0.0.
+Decisões:
+- Externalização dos 24 prompts e templates metodológicos para locales/pt-BR/prompts/ e locales/en-US/prompts/.
+- Implementação de transações atômicas reentrantes no SQLite e versionamento de schema via PRAGMA user_version.
+- Implementação de path-safety.ts bloqueando NUL bytes e travessia de diretórios (../).
+- Adição de console interativo (REPL), flag global --json e composition root central (src/cli/container.ts).
+Arquivos afetados:
+- locales/pt-BR/prompts/**, locales/en-US/prompts/**
+- src/cli/repl.ts, src/cli/output.ts, src/cli/container.ts, src/cli/error-handler.ts
+- src/shared/path-safety.ts, src/shared/retry.ts, src/shared/i18n.ts
+- DISTRIBUICAO.md, CONTRIBUTING.md, SECURITY.md, CHANGELOG.md
+- docs/atas-de-reuniao/ata-2026-06-04.md, docs/decisoes-arquiteturais/adr-2026-06-04.md, docs/especificacao-manutencao-sistema/esm-2026-06-04.md, docs/log-entregas/leg-2026-06-04.md
+- memory-stage-002.md
+Comandos executados:
+- npm run typecheck && npm run lint && npm run test:coverage && npm run build (commits 79cba70..ef3880c)
+Resultado: Release v1.0.0 publicada com 174 testes automatizados passando e pipeline de CI no GitHub Actions.
+Pendências: Separar tabelas estruturadas de backlog do conteúdo narrativo enviado à LLM e criar verificador de consistência causal.
+```
+
+---
+
+## Ciclo 003 — Evolução Estrutural, Pipeline BEGIN-END, TUI e Releases v1.1.0 a v1.2.1
+
+```text
+Data/hora: 2026-06-10 a 2026-06-14 (Reconstruído a partir de CHANGELOG.md e git log)
+Solicitação: Evolução estrutural com marcadores BEGIN-END para tabelas determinísticas, fase EXTRACT_BACKLOG, comando mede-cli validate, autenticação OAuth/ADC, TUI e comando update.
+Decisões:
+- Adoção do pipeline híbrido: compressão de blocos <!-- BEGIN-* --> / <!-- END-* --> antes do envio à LLM (PlaceholderBlockExtractor), transformação de coordenadas de diff (DiffCoordinateTransformer) e geração determinística de tabelas a partir do SQLite (DeterministicChunkBuilder).
+- Inclusão da fase EXTRACT_BACKLOG como primeira fase do ciclo (12 fases internas no CycleService) para sincronizar o backlog no SQLite antes das fases documentais.
+- Criação do comando mede-cli validate (--strict) com BacklogReplayService e ConsistencyCheckerService.
+- Consolidação da arquitetura em 5 camadas (domain, application, infrastructure, cli, shared), TUI em React/Ink, OAuth (Device Code / PKCE) + ADC e comando mede-cli update.
+Arquivos afetados:
+- src/shared/placeholder-block-extractor.ts, src/shared/diff-coordinate-transformer.ts, src/shared/deterministic-chunk-builder.ts, src/shared/prompt-place-holder-builder.ts
+- src/application/services/backlog-sync-service.ts, src/application/services/backlog-replay-service.ts, src/application/services/consistency-checker-service.ts
+- src/cli/commands/validate-command.ts, src/cli/commands/update-command.ts, src/cli/tui.tsx
+- arquitetura.md, specs.md, CHANGELOG.md
+- memory-stage-003.md
+Comandos executados:
+- npm run typecheck && npm run lint && npm test && npm run build (commits 1f18cea..4f7319a)
+Resultado: Releases v1.1.0, v1.1.1, v1.2.0 e v1.2.1 concluídas e validadas.
+Pendências: Migração para binário nativo em Go e adição de servidor MCP stdio / modo guiado sem necessidade de API Key (Ciclo 004 / v2.0).
+```
+
+---
+
+## Ciclo 004 — Concepção, Arquitetura e Planejamento do MEDE-CLI v2.0 (Go + MCP `stdio` + Modo Guiado)
+
+```text
+Data/hora: 2026-11-28T17:22:00-03:00
+Solicitação: Reconstruir rastreamento.md e memory-stage-001..003.md a partir de docs/ e histórico do projeto; abrir novo ciclo (memory-stage-004.md) com a definição completa e decisões arquiteturais do MEDE-CLI v2.0 em Go com suporte a MCP stdin/stdout e operação guiada sem API Key; e gerar tarefas.md com IDs MEDE formais para toda a migração/construção da v2.0.
+Decisões:
+- DEC-001: Encerramento definitivo da base v1.x (Node.js/TypeScript) no mesmo repositório e reescrita completa da v2.0 em Go (última versão estável), mantendo a arquitetura em 5 camadas (domain, application, infrastructure, interface [cli, mcp, tui/repl], shared).
+- DEC-002: Operação híbrida de LLM — (a) modo autônomo com API Key/OAuth/ADC/Ollama mantendo o comportamento atual; e (b) modo guiado sem API Key (Inversão de Controle via MCP stdio `mede-cli mcp` e via CLI `mede-cli cycle` + `mede-cli submit`), no qual o mede-cli monta o contexto mínimo por fase (PhaseDependencyPolicy + compressão BEGIN-END), devolve os prompts e a ordem de execução para a LLM hospedeira, orienta isolamento de contexto por fase e assume 100% da validação, cálculo de diffs, criação e manutenção dos arquivos.
+- DEC-003: Suporte a loop automático (`approve -a`) no modo guiado sem API Key, onde cada submissão válida da fase N já aprova, aplica e retorna o prompt da fase N+1 até a fase 12 (`UPDATE_CURRENT_STATE`).
+- DEC-004: Adoção de `modernc.org/sqlite` (Go puro, zero CGO) com `PRAGMA journal_mode=WAL` e `busy_timeout=5000` para concorrência segura entre o processo MCP stdio e comandos CLI no terminal, além de `spf13/cobra` (CLI), `charmbracelet/bubbletea` + `lipgloss` (TUI/REPL) e `//go:embed` para embutir `locales/`.
+Arquivos afetados:
+- memory-stage-001.md (criado — reconstrução histórica)
+- memory-stage-002.md (criado — reconstrução histórica)
+- memory-stage-003.md (criado — reconstrução histórica)
+- memory-stage-004.md (criado — ciclo ativo da v2.0)
+- rastreamento.md (criado)
+- tarefas.md (criado — plano completo de execução da v2.0 com IDs MEDE)
+Comandos executados:
+- CGO_ENABLED=0 go mod tidy; go vet ./...; go test ./...; go build -o bin/mede-cli.exe ./cmd/mede-cli; ./bin/mede-cli.exe --version
+Resultado: Ciclo 004 (Sprint 1 / Épico 1 — DEI-20261128-001-AR-BLI-0001 a 0005) concluído e validado com sucesso.
+Pendências: Iniciar Ciclo 005 (Sprint 2 / Épico 2 — Motor de Diff, Pipeline BEGIN-END, Reconstrução e CLI Base).
+```
