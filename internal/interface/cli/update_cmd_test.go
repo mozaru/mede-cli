@@ -144,4 +144,15 @@ func TestSelfUpdate(t *testing.T) {
 	if string(got) != string(expectedBin) {
 		t.Fatalf("expected binary %q, got %q", expectedBin, got)
 	}
+
+	// Also exercise extractBinaryFromArchive for the opposite OS archive format (.tar.gz / .zip)
+	otherOS := "linux"
+	if runtime.GOOS == "linux" {
+		otherOS = "windows"
+	}
+	otherName, otherArchive := buildTestArchive(t, otherOS, []byte("other-os-bin"))
+	gotOther, err := extractBinaryFromArchive(otherArchive, otherName, otherOS)
+	if err != nil || string(gotOther) != "other-os-bin" {
+		t.Fatalf("extractBinaryFromArchive(%s) failed: got=%q err=%v", otherOS, gotOther, err)
+	}
 }

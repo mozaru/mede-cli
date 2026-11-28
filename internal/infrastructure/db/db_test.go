@@ -22,14 +22,21 @@ func TestSqliteMigrationsAndUnitOfWork(t *testing.T) {
 	}
 
 	uow := NewUnitOfWork(conn)
-	// Test rollback on error
-	_ = uow.Transactional(func() error {
+	if uow.IsTransactional() {
+		t.Fatal("expected IsTransactional=false outside tx")
+	}
+	if err := uow.Transactional(func() error {
+		if !uow.IsTransactional() {
+			t.Fatal("expected IsTransactional=true inside tx")
+		}
 		_, err := uow.Executor().Exec(`INSERT INTO Project (name, createdAt, updatedAt) VALUES ('test', '2026-01-01', '2026-01-01')`)
 		if err != nil {
 			return err
 		}
 		return assertErr{}
-	})
+	}); err == nil {
+		t.Fatal("expected rollback error")
+	}
 
 	var count int
 	if err := conn.QueryRow(`SELECT COUNT(1) FROM Project`).Scan(&count); err != nil {
@@ -37,6 +44,12 @@ func TestSqliteMigrationsAndUnitOfWork(t *testing.T) {
 	}
 	if count != 0 {
 		t.Fatalf("expected rollback to leave 0 projects, got %d", count)
+	}
+	if err := uow.Transactional(func() error {
+		_, err := uow.Executor().Exec(`INSERT INTO Project (name, createdAt, updatedAt) VALUES ('ok', '2026-01-01', '2026-01-01')`)
+		return err
+	}); err != nil {
+		t.Fatalf("commit tx failed: %v", err)
 	}
 }
 

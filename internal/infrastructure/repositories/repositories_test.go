@@ -221,6 +221,9 @@ func TestCyclePhaseArtifactAndChangesRepositories(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Insert cycle failed: %v", err)
 	}
+	if cur, err := cycleRepo.GetCurrent(p.ID); err != nil || cur == nil || cur.ID != c.ID {
+		t.Fatalf("GetCurrent cycle mismatch: %+v err=%v", cur, err)
+	}
 	if got, err := cycleRepo.GetByID(c.ID); err != nil || got == nil || got.ID != c.ID {
 		t.Fatalf("GetByID cycle mismatch: %+v err=%v", got, err)
 	}

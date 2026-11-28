@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -117,6 +118,41 @@ func TestCLICommandsEndToEnd(t *testing.T) {
 	}
 	if err := runCLI(t, "reject"); err != nil {
 		t.Fatalf("reject: %v", err)
+	}
+
+	// Extra CLI paths: llm set-key / remove-key, mcp install --dry-run, splitCommandLine, splitFileArgs
+	t.Setenv("MEDE_VAULT_PATH", filepath.Join(dir, "vault.json"))
+	_ = runCLI(t, "llm", "set-key", "openai", "sk-test-123")
+	_ = runCLI(t, "llm", "remove-key", "openai")
+	if err := runCLI(t, "mcp", "install", "--project", "--dry-run", "--agent", "claude"); err != nil {
+		t.Fatalf("mcp install --dry-run: %v", err)
+	}
+	if parts := splitFileArgs([]string{"a.md", "b.md", "c.md"}); len(parts) != 3 {
+		t.Fatalf("splitFileArgs expected 3, got %v", parts)
+	}
+	if cmdParts := splitCommandLine(`cycle --prompt "hello \"world\"" --files a.md`); len(cmdParts) != 5 {
+		t.Fatalf("splitCommandLine unexpected: %v", cmdParts)
+	}
+
+	// REPL scripted session (status, config, unknown, exit)
+	var replOut strings.Builder
+	if err := StartRepl("2.0.0", "test", strings.NewReader("status\nconfig\nhelp\nexit\n"), &replOut); err != nil {
+		t.Fatalf("StartRepl failed: %v", err)
+	}
+	if !strings.Contains(replOut.String(), "MEDE") {
+		t.Fatalf("unexpected REPL output: %s", replOut.String())
+	}
+
+	// InstallMCPConfigs global (into temp homeDir)
+	homeTmp := t.TempDir()
+	resInstall, err := InstallMCPConfigs(homeTmp, dir, "all", false, false)
+	if err != nil || len(resInstall.UpdatedFiles) == 0 {
+		t.Fatalf("InstallMCPConfigs global failed: %+v err=%v", resInstall, err)
+	}
+
+	// SelfUpdate up-to-date (no force) and checksum mismatch
+	if upRes, err := SelfUpdate("2.1.0", "", false); err != nil || upRes.Updated {
+		t.Fatalf("expected SelfUpdate up-to-date skip, got %+v err=%v", upRes, err)
 	}
 }
 

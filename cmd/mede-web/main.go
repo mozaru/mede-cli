@@ -18,19 +18,7 @@ type downloadLead struct {
 	CreatedAt string `json:"createdAt"`
 }
 
-func main() {
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
-	staticDir := os.Getenv("STATIC_DIR")
-	if staticDir == "" {
-		staticDir = "./wwwroot"
-	}
-	dataDir := os.Getenv("DATA_DIR")
-	if dataDir == "" {
-		dataDir = "./data"
-	}
+func newWebHandler(staticDir, dataDir string) http.Handler {
 	_ = os.MkdirAll(dataDir, 0o755)
 	leadsFile := filepath.Join(dataDir, "download-leads.jsonl")
 	var mu sync.Mutex
@@ -91,16 +79,32 @@ func main() {
 		}
 		if _, err := os.Stat(target + ".html"); err == nil {
 			r2 := r.Clone(r.Context())
-			r2.URL.Path = clean + ".html"
+			r2.URL.Path = filepath.ToSlash(clean) + ".html"
 			fs.ServeHTTP(w, r2)
 			return
 		}
 		fs.ServeHTTP(w, r)
 	})
+	return mux
+}
+
+func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	staticDir := os.Getenv("STATIC_DIR")
+	if staticDir == "" {
+		staticDir = "./wwwroot"
+	}
+	dataDir := os.Getenv("DATA_DIR")
+	if dataDir == "" {
+		dataDir = "./data"
+	}
 
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           mux,
+		Handler:           newWebHandler(staticDir, dataDir),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	log.Printf("mede-web listening on :%s serving %s", port, staticDir)
