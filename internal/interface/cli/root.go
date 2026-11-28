@@ -88,6 +88,8 @@ func BuildRootCommand(version, buildTime string) *cobra.Command {
 	registerSubmitCommand(root)
 	registerMCPCommand(root, version)
 	registerLlmCommands(root)
+	registerCheckCommand(root, version)
+	registerDoctorCommand(root, version)
 	registerUpdateCommand(root, version)
 
 	return root
