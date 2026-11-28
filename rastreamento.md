@@ -105,3 +105,24 @@ Comandos executados:
 Resultado: Ciclo 004 (Sprint 1 / Épico 1 — DEI-20261128-001-AR-BLI-0001 a 0005) concluído e validado com sucesso.
 Pendências: Iniciar Ciclo 005 (Sprint 2 / Épico 2 — Motor de Diff, Pipeline BEGIN-END, Reconstrução e CLI Base).
 ```
+
+---
+
+## Ciclo 005 — Sprint 2: Motor de Diff, Pipeline `BEGIN-END`, Reconstrução e CLI Base
+
+```text
+Data/hora: 2026-11-28T17:53:00-03:00
+Solicitação: Executar Sprint 2 / Épico 2 (DEI-20261128-001-RF-BLI-0006 a DEI-20261128-001-UX-BLI-0010).
+Decisões:
+- Motor de diff por linhas baseado em LCS implementado em Go puro em internal/shared/diff.go.
+- Container DI centralizado em internal/interface/cli/container.go com abertura/fechamento curto de conexão WAL por comando.
+Arquivos afetados:
+- internal/shared/{diff,parsers,prompt_placeholder_builder,placeholder_pipeline,shared_sprint2_test}.go
+- internal/application/services/{project_reconstruction_service,config_service,status_service,files_service,sprint2_test}.go
+- internal/interface/cli/{container,base_commands,root,sprint2_cli_test}.go
+- memory-stage-005.md
+Comandos executados:
+- CGO_ENABLED=0 go vet ./...; go test ./...; go build -o bin/mede-cli.exe ./cmd/mede-cli
+Resultado: Sprint 2 concluída com todos os testes passando e primeira fatia vertical CLI operacional.
+Pendências: Iniciar Ciclo 006 (Sprint 3 / Épico 3 — Validação Causal, Change-Sets e CycleService).
+```

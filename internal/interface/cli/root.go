@@ -33,6 +33,8 @@ func BuildRootCommand(version, buildTime string) *cobra.Command {
 	root.PersistentFlags().BoolVar(&jsonFlag, "json", false, "Emite a saída em JSON (para uso em scripts)")
 	root.Flags().BoolVar(&replFlag, "repl", false, "Inicia o console interativo (REPL)")
 
+	registerBaseCommands(root)
+
 	return root
 }
 
