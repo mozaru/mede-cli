@@ -65,7 +65,7 @@ func logMsg(level LogLevel, label, format string, args ...any) {
 	_, _ = fmt.Fprintf(w, "[%s] %s: %s\n", ts, label, msg)
 }
 
-func LogErr(format string, args ...any)  { logMsg(LogError, "ERROR", format, args...) }
-func LogWarning(format string, args ...any) { logMsg(LogWarn, "WARN", format, args...) }
+func LogErr(format string, args ...any)         { logMsg(LogError, "ERROR", format, args...) }
+func LogWarning(format string, args ...any)     { logMsg(LogWarn, "WARN", format, args...) }
 func LogInformation(format string, args ...any) { logMsg(LogInfo, "INFO", format, args...) }
-func LogDbg(format string, args ...any)  { logMsg(LogDebug, "DEBUG", format, args...) }
+func LogDbg(format string, args ...any)         { logMsg(LogDebug, "DEBUG", format, args...) }

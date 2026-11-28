@@ -1,0 +1,15 @@
+.git
+.mede
+.env
+.env.*
+!.env.example
+.vps_chave_ssh.txt
+bin/
+dist/
+coverage/
+coverage.out
+website/node_modules
+website/dist
+website/.astro
+*.exe
+*.log

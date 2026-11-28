@@ -10,9 +10,9 @@ import (
 )
 
 type ConfigService struct {
-	projectRoot    string
-	fsRepo         interfaces.IFileSystemRepository
-	reconstructor  *ProjectReconstructionService
+	projectRoot   string
+	fsRepo        interfaces.IFileSystemRepository
+	reconstructor *ProjectReconstructionService
 }
 
 func NewConfigService(

@@ -1,0 +1,43 @@
+# Stack de produção — https://mede.11tech.com.br
+# Imagem publicada pelo CI no GHCR privado; a VPS usa a tag local `deploy`
+# (pull_policy: never). HTTPS: Cloudflare -> Traefik da VPS (rede externa `proxy`).
+
+services:
+  app:
+    image: ${GHCR_IMAGE:-ghcr.io/mozaru/mede-cli}:deploy
+    pull_policy: never
+    container_name: mede-cli-web
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      - PORT=8080
+      - STATIC_DIR=/app/wwwroot
+      - DATA_DIR=/app/data
+    volumes:
+      - mede-web-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.mede-cli.rule=Host(`mede.11tech.com.br`)"
+      - "traefik.http.routers.mede-cli.entrypoints=websecure"
+      - "traefik.http.routers.mede-cli.tls=true"
+      - "traefik.http.services.mede-cli.loadbalancer.server.port=8080"
+
+volumes:
+  mede-web-data:
+
+networks:
+  proxy:
+    external: true
+    name: proxy

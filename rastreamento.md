@@ -190,3 +190,27 @@ Comandos executados:
 Resultado: Sprint 5 concluída com 100% dos testes passando em todos os pacotes.
 Pendências: Iniciar Ciclo 009 (Sprint 6 / Épico 6 — mede-cli update, remoção do legado v1, empacotamento, Website mede.11tech.com.br, Docker e CI/CD).
 ```
+
+---
+
+## Ciclo 009 — Sprint 6: `update`, Limpeza v1, Empacotamento, Website `mede.11tech.com.br` e CI/CD
+
+```text
+Data/hora: 2026-11-28T18:06:00-03:00
+Solicitação: Executar Sprint 6 / Épico 6 (DEI-20261128-001-OP-BLI-0025 a 0030), construir o website mede.11tech.com.br (página inicial, manual, artigos, download livre com form opcional estilo MySQL e área de doação) e configurar Docker/Traefik/GHCR CI/CD.
+Decisões:
+- Remoção completa da árvore legada TypeScript/Node.js v1.x.
+- Portal mede.11tech.com.br empacotado em Dockerfile multi-stage (Astro + matriz Go + mede-web) com docker-compose.yaml para Traefik (rede proxy) e workflows ci.yml, release.yml e deploy.yml.
+Arquivos afetados:
+- internal/interface/cli/{update_cmd,update_cmd_test,root}.go
+- cmd/mede-web/main.go
+- .goreleaser.yaml, Makefile, package.json, bin/mede-cli.js
+- Dockerfile, .dockerignore, docker-compose.yaml
+- .github/workflows/{ci,release,deploy}.yml
+- website/** (63 páginas estáticas geradas)
+- readme.md, CHANGELOG.md, memory-stage-009.md
+Comandos executados:
+- gofmt -s -w cmd internal locales; go vet ./...; CGO_ENABLED=0 go test -coverprofile=coverage.out ./...; cross-build Go; npm run build (website)
+Resultado: Todos os 6 ciclos (30 tarefas) da v2.0 implementados, testados e validados com sucesso.
+Pendências: Provisionamento inicial na VPS via vps-create-proj.bat / vps-criar_github_secrets.bat (se ainda não executado).
+```

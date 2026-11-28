@@ -2,7 +2,7 @@
   "configVersion": 1,
   "language": "pt-BR",
   "docsRoot": "docs",
-  "projectName": "11Publish",
+  "projectName": "11Mede",
   "clientName": "11Tech",
   "supplierName": "11Tech",
   "directories": {
@@ -32,8 +32,13 @@
     "temperature": 0.1,
     "maxTokens": 12000,
     "timeoutMs": 180000,
-    "activeProfile": "gemini-perfil",
+    "activeProfile": "opencode-perfil",
     "profiles": {
+      "init-perfil": {
+        "provider": "anthropic",
+        "model": "claude-sonnet-4-6",
+        "apiKeyEnv": "ANTHROPIC_API_KEY"
+      },      
       "openai-perfil": {
         "provider": "openai",
         "model": "gpt-5.4-mini",
@@ -48,6 +53,11 @@
         "provider": "gemini",
         "model": "gemini-3.1-flash-lite",
         "apiKeyEnv": "GEMINI_API_KEY"
+      },
+      "opencode-perfil": {
+        "provider": "openai-compatible",
+        "model": "DeepSeek V4.1 Flash 1017",
+        "apiKeyEnv": "OPEN_CODE_KEY_FOR_MEDE"
       }
     }
   },

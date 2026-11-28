@@ -5,12 +5,12 @@ import "strings"
 type BacklogStatus string
 
 const (
-	BacklogStatusPendente              BacklogStatus = "Pendente"
-	BacklogStatusEmAndamento           BacklogStatus = "Em andamento"
-	BacklogStatusConcluido             BacklogStatus = "Concluído"
-	BacklogStatusCancelado             BacklogStatus = "Cancelado"
-	BacklogStatusEsclarecido           BacklogStatus = "Esclarecido"
-	BacklogStatusAguardando            BacklogStatus = "Aguardando"
+	BacklogStatusPendente               BacklogStatus = "Pendente"
+	BacklogStatusEmAndamento            BacklogStatus = "Em andamento"
+	BacklogStatusConcluido              BacklogStatus = "Concluído"
+	BacklogStatusCancelado              BacklogStatus = "Cancelado"
+	BacklogStatusEsclarecido            BacklogStatus = "Esclarecido"
+	BacklogStatusAguardando             BacklogStatus = "Aguardando"
 	BacklogStatusAguardandoFormalizacao BacklogStatus = "Aguardando formalização"
 )
 
@@ -62,12 +62,12 @@ const (
 	AutoModeApproveAll = "APPROVE_ALL"
 	AutoModeRejectAll  = "REJECT_ALL"
 
-	PhaseStatusPending             = "PENDING"
-	PhaseStatusAwaitingSubmission  = "AWAITING_LLM_SUBMISSION"
-	PhaseStatusRefining            = "REFINING"
-	PhaseStatusAwaitingApproval    = "AWAITING_APPROVAL"
-	PhaseStatusApproved            = "APPROVED"
-	PhaseStatusRejected            = "REJECTED"
+	PhaseStatusPending            = "PENDING"
+	PhaseStatusAwaitingSubmission = "AWAITING_LLM_SUBMISSION"
+	PhaseStatusRefining           = "REFINING"
+	PhaseStatusAwaitingApproval   = "AWAITING_APPROVAL"
+	PhaseStatusApproved           = "APPROVED"
+	PhaseStatusRejected           = "REJECTED"
 
 	ChunkStatusAwaitingApproval = "AWAITING_APPROVAL"
 	ChunkStatusApproved         = "APPROVED"

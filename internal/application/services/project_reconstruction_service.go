@@ -31,14 +31,14 @@ type ReconstructionResult struct {
 }
 
 type ProjectReconstructionService struct {
-	projectRoot    string
-	fsRepo         interfaces.IFileSystemRepository
-	projectRepo    interfaces.IProjectRepository
-	configRepo     interfaces.IProjectConfigRepository
-	backlogRepo    interfaces.IBacklogRepository
-	countersRepo   interfaces.IBacklogInterventionCountersRepository
-	currentParser  *shared.CurrentStateParser
-	initialParser  *shared.InitialUnderstandingParser
+	projectRoot   string
+	fsRepo        interfaces.IFileSystemRepository
+	projectRepo   interfaces.IProjectRepository
+	configRepo    interfaces.IProjectConfigRepository
+	backlogRepo   interfaces.IBacklogRepository
+	countersRepo  interfaces.IBacklogInterventionCountersRepository
+	currentParser *shared.CurrentStateParser
+	initialParser *shared.InitialUnderstandingParser
 }
 
 func NewProjectReconstructionService(

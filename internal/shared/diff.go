@@ -416,8 +416,8 @@ func computeLCSDiff(a, b []string) []diffOp {
 }
 
 var (
-	h1LineRe       = regexp.MustCompile(`^#\s+\S`)
-	numberedSecRe  = regexp.MustCompile(`^##\s+\d+\.`)
+	h1LineRe      = regexp.MustCompile(`^#\s+\S`)
+	numberedSecRe = regexp.MustCompile(`^##\s+\d+\.`)
 )
 
 // CollapseDuplicateRootDocumentAppend prevents duplicated root documents when

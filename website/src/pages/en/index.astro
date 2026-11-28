@@ -1,0 +1,83 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="MEDE-CLI v2.0 — Structured Document Evolution Methodology">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem;">
+          v2.0 in Go • Single Binary + MCP stdio Server
+        </span>
+        <h1 class="hero-title">
+          Structured &amp; Causal <span class="hero-gradient-text">Document</span> Evolution
+        </h1>
+        <p class="hero-subtitle">
+          Operationalize the MEDE methodology with a native Go binary and <strong>stdin/stdout MCP Server</strong>. Run directly inside Claude, Cursor, Antigravity, or VS Code <strong>without needing an API Key</strong>.
+        </p>
+        <div class="hero-buttons">
+          <a href="/en/download" class="btn btn-accent">Free Download</a>
+          <a href="/en/manual" class="btn btn-outline">User Manual</a>
+          <a href="/en/metodologia/artigos" class="btn btn-outline">Research Articles</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="terminal">
+          <div class="terminal-header">
+            <span class="terminal-dot red"></span>
+            <span class="terminal-dot yellow"></span>
+            <span class="terminal-dot green"></span>
+            <span class="terminal-title">bash — mede-cli v2.0 (Go + MCP)</span>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-line"><span class="terminal-prompt">$</span> mede-cli mcp install</div>
+            <div class="terminal-line terminal-output-success">✔ Registered in Claude, Cursor, Antigravity, and VS Code</div>
+            <div class="terminal-line"><span class="terminal-prompt">$</span> mede-cli cycle -p "v2.0 release" --guided</div>
+            <div class="terminal-line terminal-output-warning">=== GUIDED MODE (NO API KEY) — PHASE 1/12 ===</div>
+            <div class="terminal-line">Snapshot created • Minimal causal context assembled</div>
+            <div class="terminal-line"><span class="terminal-prompt">$</span> mede-cli validate --strict &amp;&amp; mede-cli commit</div>
+            <div class="terminal-line terminal-output-success">✔ Causal consistency verified (0 issues)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding: 5rem 0; background-color: hsl(var(--color-card));">
+    <div class="container">
+      <div style="text-align: center; max-width: 50rem; margin: 0 auto 4rem auto;">
+        <h2 style="font-size: 2.25rem; margin-bottom: 1rem;">Why MEDE-CLI v2.0?</h2>
+        <p style="color: hsl(var(--color-text-muted)); font-size: 1.1rem;">
+          Full MEDE governance in a single static Go executable with zero external runtime dependencies.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon">🔌</div>
+          <h3 class="card-title">API-Keyless MCP stdio</h3>
+          <p class="card-text">
+            Run <code>mede-cli mcp install</code> to register with your coding agents. Your host LLM executes isolated phase prompts while MEDE-CLI handles validation, diffs, and file persistence.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3 class="card-title">Single Go Binary</h3>
+          <p class="card-text">
+            Zero Node.js, zero C++ build toolchain. Pure-Go SQLite in WAL mode for safe concurrent MCP + CLI access and a fast Bubble Tea terminal UI.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3 class="card-title">Causal Validation</h3>
+          <p class="card-text">
+            12 sequential phases, deterministic <code>BEGIN-END</code> blocks, snapshot <code>commit</code>/<code>rollback</code>, and strict replay verification via <code>mede-cli validate</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

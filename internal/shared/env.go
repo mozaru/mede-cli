@@ -43,10 +43,11 @@ func parseDotEnvFile(path string) (map[string]string, error) {
 }
 
 // LoadEnvFiles loads environment variables from dotenv files with priority:
-//   1. Explicit --env-file flag (highest dotenv priority)
-//   2. envFile configured in mede.config.json
-//   3. .env.mede in projectRoot
-//   4. .env in projectRoot (lowest dotenv priority)
+//  1. Explicit --env-file flag (highest dotenv priority)
+//  2. envFile configured in mede.config.json
+//  3. .env.mede in projectRoot
+//  4. .env in projectRoot (lowest dotenv priority)
+//
 // Real OS environment variables already present before LoadEnvFiles are preserved.
 func LoadEnvFiles(projectRoot, explicitEnvFile string) {
 	if projectRoot == "" {

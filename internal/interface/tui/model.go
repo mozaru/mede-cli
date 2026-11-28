@@ -27,9 +27,9 @@ type ActionCallbacks struct {
 }
 
 type Model struct {
-	vm      *services.TuiViewModel
-	cb      ActionCallbacks
-	status  string
+	vm       *services.TuiViewModel
+	cb       ActionCallbacks
+	status   string
 	quitting bool
 }
 

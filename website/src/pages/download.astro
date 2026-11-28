@@ -1,0 +1,201 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Download Gratuito — MEDE-CLI v2.0">
+  <section style="padding: 4rem 0 2.5rem 0; background: linear-gradient(135deg, hsl(var(--color-dark-bg)) 0%, hsl(220, 60%, 15%) 100%); color: #fff;">
+    <div class="container" style="max-width: 58rem; text-align: center;">
+      <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem;">
+        100% Gratuito • Open Source (Apache 2.0) • Sem Login Obrigatório
+      </span>
+      <h1 style="font-size: 2.75rem; color: #fff; margin-bottom: 1rem;">Baixar MEDE-CLI v2.0.0</h1>
+      <p style="font-size: 1.15rem; opacity: 0.85; max-width: 44rem; margin: 0 auto 2rem auto;">
+        Binário único nativo em Go — sem Node.js, sem compilador C++. Pronto para terminal, TUI e servidor MCP stdio.
+      </p>
+
+      <div id="os-detected-box" style="display: inline-flex; flex-direction: column; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 1.5rem 2rem;">
+        <div id="os-label" style="font-size: 0.95rem; opacity: 0.9;">Detectando seu sistema operacional...</div>
+        <button id="primary-download-btn" type="button" class="btn btn-accent" style="font-size: 1.05rem; padding: 0.8rem 2rem; cursor: pointer;">
+          Baixar MEDE-CLI v2.0.0
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal / Card estilo MySQL (Opcional: Nome e Email, sem login obrigatório) -->
+  <section style="padding: 3rem 0;">
+    <div class="container" style="max-width: 60rem;">
+      <div id="lead-card" style="background: hsl(var(--color-card)); border: 1px solid hsl(var(--color-border)); border-radius: var(--radius-md); padding: 2rem; margin-bottom: 3rem; box-shadow: var(--shadow-sm);">
+        <h2 style="margin-top: 0; font-size: 1.4rem;">Antes de baixar (Opcional — sem cadastro ou senha)</h2>
+        <p style="color: hsl(var(--color-text-muted)); margin-bottom: 1.25rem;">
+          O MEDE-CLI é livre para uso. Se quiser receber avisos de novas versões e artigos da metodologia MEDE, informe seu nome e e-mail abaixo — ou clique diretamente em <strong>"Não, obrigado — baixar agora"</strong>.
+        </p>
+
+        <form id="download-lead-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; align-items: end;">
+          <div>
+            <label for="lead-name" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">Nome (opcional)</label>
+            <input id="lead-name" name="name" type="text" placeholder="Seu nome" style="width: 100%; padding: 0.6rem 0.75rem; border: 1px solid hsl(var(--color-border)); border-radius: 8px; background: hsl(var(--color-bg)); color: hsl(var(--color-text));" />
+          </div>
+          <div>
+            <label for="lead-email" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem;">E-mail (opcional)</label>
+            <input id="lead-email" name="email" type="email" placeholder="voce@empresa.com" style="width: 100%; padding: 0.6rem 0.75rem; border: 1px solid hsl(var(--color-border)); border-radius: 8px; background: hsl(var(--color-bg)); color: hsl(var(--color-text));" />
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-accent" style="cursor: pointer;">Enviar e Baixar</button>
+            <button id="skip-lead-btn" type="button" class="btn btn-outline" style="cursor: pointer;">Não, obrigado — baixar agora</button>
+          </div>
+        </form>
+        <div id="lead-feedback" style="margin-top: 0.75rem; font-size: 0.9rem; color: #10b981; display: none;"></div>
+      </div>
+
+      <!-- Todas as plataformas -->
+      <h2 style="margin-bottom: 1rem;">Todas as Plataformas (v2.0.0)</h2>
+      <div style="overflow-x: auto; margin-bottom: 3rem;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr>
+              <th>Sistema Operacional</th>
+              <th>Arquitetura</th>
+              <th>Arquivo</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Windows</td>
+              <td>x64 (amd64)</td>
+              <td><code>mede-cli-2.0.0-windows-amd64.exe</code></td>
+              <td><a href="/downloads/mede-cli-2.0.0-windows-amd64.exe" class="direct-dl" data-platform="windows-amd64">Baixar</a></td>
+            </tr>
+            <tr>
+              <td>Windows</td>
+              <td>ARM64</td>
+              <td><code>mede-cli-2.0.0-windows-arm64.exe</code></td>
+              <td><a href="/downloads/mede-cli-2.0.0-windows-arm64.exe" class="direct-dl" data-platform="windows-arm64">Baixar</a></td>
+            </tr>
+            <tr>
+              <td>Linux</td>
+              <td>x64 (amd64)</td>
+              <td><code>mede-cli-2.0.0-linux-amd64</code></td>
+              <td><a href="/downloads/mede-cli-2.0.0-linux-amd64" class="direct-dl" data-platform="linux-amd64">Baixar</a></td>
+            </tr>
+            <tr>
+              <td>Linux</td>
+              <td>ARM64</td>
+              <td><code>mede-cli-2.0.0-linux-arm64</code></td>
+              <td><a href="/downloads/mede-cli-2.0.0-linux-arm64" class="direct-dl" data-platform="linux-arm64">Baixar</a></td>
+            </tr>
+            <tr>
+              <td>macOS</td>
+              <td>Apple Silicon (arm64)</td>
+              <td><code>mede-cli-2.0.0-darwin-arm64</code></td>
+              <td><a href="/downloads/mede-cli-2.0.0-darwin-arm64" class="direct-dl" data-platform="darwin-arm64">Baixar</a></td>
+            </tr>
+            <tr>
+              <td>macOS</td>
+              <td>Intel (amd64)</td>
+              <td><code>mede-cli-2.0.0-darwin-amd64</code></td>
+              <td><a href="/downloads/mede-cli-2.0.0-darwin-amd64" class="direct-dl" data-platform="darwin-amd64">Baixar</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="background: hsl(var(--color-card)); border: 1px solid hsl(var(--color-border)); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 3rem;">
+        <h3 style="margin-top: 0;">Verificação de Checksum SHA-256 e Instalação Rápida</h3>
+        <pre><code># Verificar integridade:
+curl -LO https://mede.11tech.com.br/downloads/SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
+
+# Registrar servidor MCP nos seus agentes (Claude, Cursor, Antigravity, VS Code):
+mede-cli mcp install</code></pre>
+      </div>
+
+      <!-- Área de Doação -->
+      <div id="doacao" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(16, 185, 129, 0.08)); border: 1px solid hsl(var(--color-border)); border-radius: var(--radius-md); padding: 2rem;">
+        <h2 style="margin-top: 0;">Apoie o MEDE-CLI (Doação Voluntária)</h2>
+        <p style="color: hsl(var(--color-text-muted));">
+          O MEDE-CLI e os artigos da metodologia MEDE são disponibilizados gratuitamente sob licença Apache 2.0. Se a ferramenta economiza tempo e traz governança ao seu time, considere apoiar o desenvolvimento contínuo:
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-top: 1.5rem;">
+          <div style="background: hsl(var(--color-card)); padding: 1.25rem; border-radius: 10px; border: 1px solid hsl(var(--color-border));">
+            <strong>PIX (Brasil)</strong>
+            <p style="font-size: 0.9rem; color: hsl(var(--color-text-muted)); margin: 0.4rem 0;">Chave E-mail (11Tech):</p>
+            <code id="pix-key" style="display: block; padding: 0.5rem; background: hsl(var(--color-bg)); border-radius: 6px; user-select: all;">contato@11tech.com.br</code>
+          </div>
+          <div style="background: hsl(var(--color-card)); padding: 1.25rem; border-radius: 10px; border: 1px solid hsl(var(--color-border));">
+            <strong>GitHub Sponsors / Internacional</strong>
+            <p style="font-size: 0.9rem; color: hsl(var(--color-text-muted)); margin: 0.4rem 0;">Contribua mensalmente ou pontualmente pelo GitHub:</p>
+            <a href="https://github.com/sponsors/mozaru" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top: 0.25rem; display: inline-block;">
+              Apoiar no GitHub Sponsors
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const map = {
+      'windows-amd64': { label: 'Windows (x64)', url: '/downloads/mede-cli-2.0.0-windows-amd64.exe' },
+      'linux-amd64':   { label: 'Linux (x64)', url: '/downloads/mede-cli-2.0.0-linux-amd64' },
+      'darwin-arm64':  { label: 'macOS (Apple Silicon)', url: '/downloads/mede-cli-2.0.0-darwin-arm64' },
+      'darwin-amd64':  { label: 'macOS (Intel)', url: '/downloads/mede-cli-2.0.0-darwin-amd64' }
+    };
+
+    function detectPlatform() {
+      const ua = navigator.userAgent.toLowerCase();
+      if (ua.includes('win')) return 'windows-amd64';
+      if (ua.includes('mac')) return ua.includes('arm') || ua.includes('aarch64') ? 'darwin-arm64' : 'darwin-arm64';
+      return 'linux-amd64';
+    }
+
+    const detectedKey = detectPlatform();
+    const detected = map[detectedKey] || map['linux-amd64'];
+    const osLabel = document.getElementById('os-label');
+    const primaryBtn = document.getElementById('primary-download-btn');
+    if (osLabel) osLabel.textContent = `Sistema detectado: ${detected.label}`;
+    if (primaryBtn) primaryBtn.textContent = `Baixar para ${detected.label}`;
+
+    let pendingUrl = detected.url;
+
+    function triggerDownload(url) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    primaryBtn?.addEventListener('click', () => {
+      pendingUrl = detected.url;
+      document.getElementById('lead-card')?.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('skip-lead-btn')?.addEventListener('click', () => {
+      triggerDownload(pendingUrl);
+    });
+
+    document.getElementById('download-lead-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = (document.getElementById('lead-name') as HTMLInputElement)?.value || '';
+      const email = (document.getElementById('lead-email') as HTMLInputElement)?.value || '';
+      try {
+        await fetch('/api/download-leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, platform: detectedKey })
+        });
+      } catch {
+        // Non-blocking: download always starts even if offline/static preview
+      }
+      const fb = document.getElementById('lead-feedback');
+      if (fb) {
+        fb.textContent = 'Obrigado! Seu download foi iniciado.';
+        fb.style.display = 'block';
+      }
+      triggerDownload(pendingUrl);
+    });
+  </script>
+</Layout>

@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CliSidebar from '../../components/CliSidebar.astro';
+---
+
+<Layout title="User Manual — MEDE-CLI v2.0">
+  <div class="docs-layout">
+    <CliSidebar />
+    <article class="docs-content prose">
+      <h1>User Manual — MEDE-CLI v2.0</h1>
+      <p>
+        <strong>MEDE-CLI v2.0</strong> is a single native Go binary that operationalizes the <strong>MEDE</strong> methodology with an <strong>API-keyless MCP stdio Server</strong>, <strong>Guided CLI Mode</strong>, and <strong>Autonomous HTTP Mode</strong>.
+      </p>
+
+      <h2>1. Installation &amp; Agent Registration (MCP)</h2>
+      <p>Download the free binary for your OS from the <a href="/en/download">Download page</a> (no login required) and register it across your installed coding agents:</p>
+      <pre><code>mede-cli --version
+mede-cli mcp install</code></pre>
+
+      <h2>2. Guided Mode without API Key</h2>
+      <ul>
+        <li><strong>Via MCP:</strong> call <code>mede_cycle_start</code> (with <code>autoApprove: true</code> for automatic phase looping) and submit each phase output to <code>mede_submit_proposal</code>.</li>
+        <li><strong>Via CLI:</strong> run <code>mede-cli cycle -p "release summary"</code> and submit proposals via <code>mede-cli submit -f proposal.txt -a</code>.</li>
+      </ul>
+
+      <h2>3. Environment Files (<code>.env.mede</code> priority)</h2>
+      <p>Environment variables are resolved in this precedence order: OS env &gt; <code>--env-file</code> &gt; <code>mede.config.json envFile</code> &gt; <code>.env.mede</code> &gt; <code>.env</code>.</p>
+    </article>
+  </div>
+</Layout>

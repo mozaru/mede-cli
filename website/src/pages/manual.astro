@@ -1,0 +1,60 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CliSidebar from '../components/CliSidebar.astro';
+---
+
+<Layout title="Manual de Utilização — MEDE-CLI v2.0">
+  <div class="docs-layout">
+    <CliSidebar />
+    <article class="docs-content prose">
+      <h1>Manual de Utilização — MEDE-CLI v2.0</h1>
+      <p>
+        O <strong>MEDE-CLI v2.0</strong> é um binário nativo em Go que operacionaliza a metodologia <strong>MEDE</strong> (Metodologia de Evolução Documental Estruturada) com suporte a <strong>Servidor MCP stdio sem API Key</strong>, <strong>Modo Guiado via CLI</strong> e <strong>Modo Autônomo</strong>.
+      </p>
+
+      <h2>1. Instalação e Registro em Agentes (MCP)</h2>
+      <p>Baixe o executável para o seu sistema na <a href="/download">página de Download</a> (sem login necessário) e adicione ao seu <code>PATH</code>. Em seguida, registre o servidor MCP automaticamente nos agentes da máquina:</p>
+      <pre><code>mede-cli --version
+mede-cli mcp install</code></pre>
+      <p>O comando <code>mede-cli mcp install</code> configura o servidor MCP e as skills para Claude Code/Desktop, Cursor, Antigravity e VS Code (use <code>--project</code> para configurar apenas no repositório atual).</p>
+
+      <h2>2. Modo Guiado sem API Key (MCP ou CLI)</h2>
+      <p>Você não precisa configurar nenhuma chave de API quando usa o MEDE-CLI dentro de um agente com LLM:</p>
+      <ul>
+        <li><strong>Via MCP:</strong> chame <code>mede_cycle_start</code> (com <code>autoApprove: true</code> se desejar loop automático). O MEDE-CLI monta o contexto mínimo da fase e devolve o prompt + instrução de isolamento. A LLM executa e envia a resposta para <code>mede_submit_proposal</code>.</li>
+        <li><strong>Via CLI:</strong> execute <code>mede-cli cycle -p "descrição da entrega"</code> e envie a resposta da fase com <code>mede-cli submit -f proposta.txt -a</code>.</li>
+      </ul>
+
+      <h2>3. Modo Autônomo e Arquivo de Ambiente (<code>.env.mede</code>)</h2>
+      <p>Para execução autônoma direta pela CLI, o MEDE-CLI carrega variáveis de ambiente nesta ordem de prioridade:</p>
+      <ol>
+        <li>Variáveis já definidas no sistema operacional</li>
+        <li>Arquivo passado via flag <code>--env-file &lt;caminho&gt;</code></li>
+        <li>Campo <code>"envFile"</code> no <code>mede.config.json</code></li>
+        <li>Arquivo <code>.env.mede</code> na raiz do projeto (prioritário!)</li>
+        <li>Arquivo <code>.env</code> na raiz do projeto</li>
+      </ol>
+
+      <h2>4. Referência Rápida de Comandos</h2>
+      <table>
+        <thead>
+          <tr><th>Comando</th><th>Descrição</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>mede-cli</code></td><td>Abre a TUI interativa (Bubble Tea) no terminal ou REPL com <code>--repl</code></td></tr>
+          <tr><td><code>mede-cli mcp</code></td><td>Inicia o servidor MCP JSON-RPC 2.0 sobre <code>stdin/stdout</code></td></tr>
+          <tr><td><code>mede-cli mcp install</code></td><td>Registra o MCP e skills nos agentes instalados na máquina</td></tr>
+          <tr><td><code>mede-cli config init</code></td><td>Cria o arquivo <code>mede.config.json</code> padrão</td></tr>
+          <tr><td><code>mede-cli init [-p] [-f]</code></td><td>Inicializa baseline ou reconstrói estado local</td></tr>
+          <tr><td><code>mede-cli cycle [-p] [-f] [-a]</code></td><td>Inicia um ciclo causal de 12 fases com snapshot</td></tr>
+          <tr><td><code>mede-cli submit [-f | --stdin | -c] [-a]</code></td><td>Submete proposta gerada pela LLM no modo guiado</td></tr>
+          <tr><td><code>mede-cli pending / apply / discard [-a]</code></td><td>Inspeciona, aplica ou descarta trechos de diff</td></tr>
+          <tr><td><code>mede-cli approve / reject / refine [-a]</code></td><td>Aprova, rejeita ou refina a fase atual</td></tr>
+          <tr><td><code>mede-cli validate [--strict]</code></td><td>Audita a consistência causal do backlog contra <code>situacao-atual.md</code></td></tr>
+          <tr><td><code>mede-cli commit / rollback</code></td><td>Confirma o ciclo ou restaura integralmente o snapshot inicial</td></tr>
+          <tr><td><code>mede-cli update</code></td><td>Verifica novas versões disponíveis do MEDE-CLI</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </div>
+</Layout>

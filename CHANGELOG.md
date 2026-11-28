@@ -7,6 +7,22 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [2.0.0] - 2026-11-28
+
+### Alterado (Breaking Change — Migração para Go)
+- Reescrita completa do MEDE-CLI em **Go** (binário único estático com `CGO_ENABLED=0`), encerrando o ciclo de vida da base TypeScript/Node.js v1.x e eliminando a dependência de Node.js e compilação nativa C++ (`better-sqlite3`).
+- Persistência SQLite Pure-Go (`modernc.org/sqlite`) com `PRAGMA journal_mode=WAL` e `PRAGMA busy_timeout=5000` para concorrência segura entre o servidor MCP e a CLI.
+- Prompts e traduções (`locales/`) embutidos no próprio binário via `//go:embed`.
+- TUI nativa em terminal usando Charmbracelet (`bubbletea` + `lipgloss`) e CLI via `spf13/cobra`.
+
+### Adicionado
+- **Servidor MCP `stdin/stdout` (`mede-cli mcp`):** Expõe 20 tools, 3 resources e 2 prompts da metodologia MEDE via JSON-RPC 2.0 sobre `stdio`.
+- **Inversão de Controle (Modo Guiado sem API Key):** Quando operado via MCP ou CLI sem credenciais externas (`--guided` ou ausência de API Key), o `mede-cli` monta o contexto causal mínimo da fase, devolve os prompts e diretivas de isolamento de contexto para a LLM hospedeira e realiza toda a validação, cálculo de diffs, reconstrução de blocos `BEGIN-END` e manutenção de arquivos. Suporta loop automático em `approve -a` e `mede_submit_proposal(autoApprove=true)`.
+- **Comando `mede-cli submit`:** Recebe a proposta gerada pela LLM hospedeira via `-f`, `--stdin` ou `-c`.
+- **Comando `mede-cli mcp install`:** Registra automaticamente o servidor MCP e skills nos agentes instalados na máquina (Claude, Cursor, Antigravity, VS Code).
+- **Prioridade de ambiente `.env.mede`:** Carrega `.env.mede` prioritariamente sobre `.env`, além de suportar `--env-file` na CLI e `envFile` no `mede.config.json`.
+- **Hotsite Oficial (`mede.11tech.com.br`):** Portal Astro + servidor Go (`cmd/mede-web`) em container Docker com página inicial, manual de utilização, artigos científicos, downloads gratuitos sem login (com captura opcional de nome/e-mail estilo MySQL) e área de doação.
+
 ## [1.2.1] - 2026-06-14
 
 ### Corrigido

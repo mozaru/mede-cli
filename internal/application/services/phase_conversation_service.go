@@ -36,20 +36,20 @@ type LlmRunner interface {
 }
 
 type PhaseConversationService struct {
-	projectRoot      string
-	fsRepo           interfaces.IFileSystemRepository
-	convRepo         interfaces.IPhaseConversationRepository
-	attRepo          interfaces.IPhaseAttachmentRepository
-	artifactRepo     interfaces.ICycleArtifactRepository
-	changeSetRepo    interfaces.IChangeSetRepository
-	chunkRepo        interfaces.IChangeChunkRepository
-	phaseRepo        interfaces.IPhaseRepository
-	cycleRepo        interfaces.ICycleRepository
-	backlogRepo      interfaces.IBacklogRepository
-	eventRepo        interfaces.IOperationalEventRepository
-	backlogSyncSvc   *BacklogSyncService
-	placeholderBldr  *shared.PromptPlaceholderBuilder
-	llmRunner        LlmRunner
+	projectRoot     string
+	fsRepo          interfaces.IFileSystemRepository
+	convRepo        interfaces.IPhaseConversationRepository
+	attRepo         interfaces.IPhaseAttachmentRepository
+	artifactRepo    interfaces.ICycleArtifactRepository
+	changeSetRepo   interfaces.IChangeSetRepository
+	chunkRepo       interfaces.IChangeChunkRepository
+	phaseRepo       interfaces.IPhaseRepository
+	cycleRepo       interfaces.ICycleRepository
+	backlogRepo     interfaces.IBacklogRepository
+	eventRepo       interfaces.IOperationalEventRepository
+	backlogSyncSvc  *BacklogSyncService
+	placeholderBldr *shared.PromptPlaceholderBuilder
+	llmRunner       LlmRunner
 }
 
 func NewPhaseConversationService(

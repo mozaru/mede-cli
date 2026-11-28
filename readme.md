@@ -20,46 +20,38 @@ O MEDE-CLI organiza a evolução documental como um **processo causal estruturad
 
 ---
 
-## ✦ Instalação
+## ✦ Instalação (v2.0 — Binário Único em Go)
 
-### Requisitos
+### Download Direto (Sem Login)
 
-* **Node.js ≥ 20** (testado em 20 e 22);
-* **npm** (acompanha o Node.js);
-* Toolchain de compilação nativa para o `better-sqlite3`. Na maioria das
-  plataformas o pacote usa binários pré-compilados; se não houver binário para o
-  seu ambiente, será necessário ter Python 3 e um compilador C++ instalados
-  (`build-essential` no Linux, *Xcode Command Line Tools* no macOS ou
-  *Visual Studio Build Tools* no Windows).
+Baixe o executável pré-compilado para **Windows**, **Linux** ou **macOS** diretamente em:
+👉 **https://mede.11tech.com.br/download** (100% gratuito, sem login obrigatório)
 
-### Instalação global (via npm)
+### Registro Automático em Agentes de IA (MCP stdio sem API Key)
 
 ```bash
-npm install -g mede-cli
-mede-cli --help
+mede-cli --version
+mede-cli mcp install
 ```
 
-### Execução pontual (sem instalar)
+O comando `mede-cli mcp install` registra o servidor MCP (`mede-cli mcp`) automaticamente no **Claude Code / Desktop**, **Cursor**, **Antigravity** e **VS Code**.
 
-```bash
-npx mede-cli --help
-```
-
-### A partir do código-fonte
+### A partir do código-fonte (Go ≥ 1.26)
 
 ```bash
 git clone https://github.com/mozaru/mede-cli.git
 cd mede-cli
-npm install
-npm run build        # gera dist/cli/index.mjs
-npm link             # disponibiliza o comando `mede-cli` globalmente
+CGO_ENABLED=0 go build -o bin/mede-cli ./cmd/mede-cli
 ```
 
-Durante o desenvolvimento é possível executar sem compilar:
+### Carregamento de Variáveis de Ambiente (`.env.mede`)
 
-```bash
-npm run dev -- --help    # equivale a `mede-cli --help`
-```
+Quando utilizado no modo autônomo (com provedor HTTP configurado), o `mede-cli` resolve variáveis de ambiente na seguinte ordem de prioridade:
+1. Variáveis já definidas no sistema operacional
+2. Flag `--env-file <caminho>`
+3. Campo `"envFile"` em `mede.config.json`
+4. Arquivo `.env.mede` na raiz do projeto (prioritário)
+5. Arquivo `.env` na raiz do projeto
 
 ### Configuração de credenciais da LLM
 
