@@ -145,3 +145,24 @@ Comandos executados:
 Resultado: Sprint 3 concluída com todos os testes passando (incluindo rejeição de ATA e validate --strict).
 Pendências: Iniciar Ciclo 007 (Sprint 4 / Épico 4 — Modo Guiado, Submit e Servidor MCP stdio).
 ```
+
+---
+
+## Ciclo 007 — Sprint 4: Modo Guiado, `mede-cli submit` e Servidor MCP `stdin/stdout`
+
+```text
+Data/hora: 2026-11-28T17:58:00-03:00
+Solicitação: Executar Sprint 4 / Épico 4 (DEI-20261128-001-AR-BLI-0016 a DEI-20261128-001-NF-BLI-0020).
+Decisões:
+- Servidor MCP JSON-RPC 2.0 stdio implementado em Go puro (internal/interface/mcp) expondo 20 tools, 3 resources e 2 prompts.
+- Comando mede-cli submit e loop automático via mede_submit_proposal(autoApprove=true) validados em E2E de 12 fases sem API Key.
+Arquivos afetados:
+- internal/interface/mcp/{protocol,server,tools,mcp_e2e_test}.go
+- internal/interface/cli/{submit_cmd,mcp_cmd,root}.go
+- cmd/mede-cli/main.go
+- memory-stage-007.md
+Comandos executados:
+- CGO_ENABLED=0 go vet ./...; go test ./...; go build -o bin/mede-cli.exe ./cmd/mede-cli
+Resultado: Sprint 4 concluída com E2E MCP de 12 fases e concorrência WAL aprovados.
+Pendências: Iniciar Ciclo 008 (Sprint 5 / Épico 5 — Provedores HTTP LLM, OAuth/Vault e TUI Bubble Tea).
+```

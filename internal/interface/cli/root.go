@@ -35,6 +35,8 @@ func BuildRootCommand(version, buildTime string) *cobra.Command {
 
 	registerBaseCommands(root)
 	registerCycleAndChangesCommands(root)
+	registerSubmitCommand(root)
+	registerMCPCommand(root, version)
 
 	return root
 }
