@@ -228,3 +228,7 @@ Comandos executados: npm --prefix website run build; node --test website/test/me
 Resultado: 63 páginas geradas, 2 testes de regressão aprovados, troca e persistência do tema verificadas, contraste do botão medido em 6,78:1 e sete rotas verificadas a 320 px.
 Pendências: Publicação em produção. Site sem scripts configurados de lint ou cobertura. Nenhum ciclo MEDE foi iniciado ou encerrado.
 ```
+
+## Logo da 11Tech no rodapé — 2026-11-28
+
+O rodapé passou a usar `11Tech_Rosto.svg` nas cores originais. O build gerou 63 páginas, e o HTML em português e inglês foi verificado para confirmar o SVG e a ausência do filtro de branqueamento. Os dois testes existentes passaram. Alteração local, sem ciclo MEDE.

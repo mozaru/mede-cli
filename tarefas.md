@@ -1590,3 +1590,5 @@ Valida na prática ("dogfooding") a nova versão 2.0 em Go sem API Key: o própr
 
 - **Concluído** — Melhorar o contraste dos botões e oferecer tema automático, claro e escuro com preferência persistida.
 - **Concluído** — Renderizar o primeiro capítulo diretamente na entrada da Metodologia em português e inglês, eliminando a espera do redirecionamento.
+
+- **Concluído** — Restaurar as cores originais do rosto da 11Tech no rodapé.
