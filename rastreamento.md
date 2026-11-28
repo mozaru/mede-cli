@@ -126,3 +126,22 @@ Comandos executados:
 Resultado: Sprint 2 concluída com todos os testes passando e primeira fatia vertical CLI operacional.
 Pendências: Iniciar Ciclo 006 (Sprint 3 / Épico 3 — Validação Causal, Change-Sets e CycleService).
 ```
+
+---
+
+## Ciclo 006 — Sprint 3: Validação Causal, Change-Sets e CycleService
+
+```text
+Data/hora: 2026-11-28T17:56:00-03:00
+Solicitação: Executar Sprint 3 / Épico 3 (DEI-20261128-001-RN-BLI-0011 a DEI-20261128-001-UX-BLI-0015).
+Decisões:
+- Separação entre PreparePhasePrompt e ProcessPhaseResponse para unificar execução autônoma e guiada.
+Arquivos afetados:
+- internal/application/services/{backlog_services,changes_service,phase_conversation_service,cycle_service,sprint3_test}.go
+- internal/interface/cli/{cycle_commands,container,root}.go
+- memory-stage-006.md
+Comandos executados:
+- CGO_ENABLED=0 go vet ./...; go test ./...; go build -o bin/mede-cli.exe ./cmd/mede-cli
+Resultado: Sprint 3 concluída com todos os testes passando (incluindo rejeição de ATA e validate --strict).
+Pendências: Iniciar Ciclo 007 (Sprint 4 / Épico 4 — Modo Guiado, Submit e Servidor MCP stdio).
+```

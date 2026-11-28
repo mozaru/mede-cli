@@ -34,6 +34,7 @@ func BuildRootCommand(version, buildTime string) *cobra.Command {
 	root.Flags().BoolVar(&replFlag, "repl", false, "Inicia o console interativo (REPL)")
 
 	registerBaseCommands(root)
+	registerCycleAndChangesCommands(root)
 
 	return root
 }

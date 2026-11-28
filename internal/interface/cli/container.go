@@ -33,6 +33,11 @@ type Container struct {
 	ConfigService      *services.ConfigService
 	StatusService      *services.StatusService
 	FilesService       *services.FilesService
+	BacklogSyncService *services.BacklogSyncService
+	ValidateService    *services.ValidateService
+	PhaseConvService   *services.PhaseConversationService
+	ChangesService     *services.ChangesService
+	CycleService       *services.CycleService
 }
 
 func NewContainer(projectRoot string) (*Container, error) {
@@ -74,29 +79,43 @@ func NewContainer(projectRoot string) (*Container, error) {
 	configSvc := services.NewConfigService(projectRoot, fsRepo, reconstructor)
 	statusSvc := services.NewStatusService(projRepo, cycleRepo, phaseRepo, csRepo, artRepo, reconstructor)
 	filesSvc := services.NewFilesService(projRepo, cfgRepo, cycleRepo, artRepo)
+	backlogSyncSvc := services.NewBacklogSyncService(backlogRepo, countersRepo)
+	validateSvc := services.NewValidateService(projectRoot, fsRepo)
+	phaseConvSvc := services.NewPhaseConversationService(
+		projectRoot, fsRepo, convRepo, attRepo, artRepo, csRepo, ccRepo, phaseRepo, cycleRepo, backlogRepo, evRepo, backlogSyncSvc, nil,
+	)
+	changesSvc := services.NewChangesService(projRepo, cycleRepo, phaseRepo, csRepo, ccRepo, phaseConvSvc, statusSvc)
+	cycleSvc := services.NewCycleService(
+		projectRoot, uow, fsRepo, projRepo, cfgRepo, cycleRepo, phaseRepo, artRepo, csRepo, ccRepo, attRepo, convRepo, evRepo, reconstructor, phaseConvSvc, statusSvc,
+	)
 
 	return &Container{
-		Conn:             conn,
-		ProjectRoot:      projectRoot,
-		UoW:              uow,
-		FsRepo:           fsRepo,
-		ProjectRepo:      projRepo,
-		ConfigRepo:       cfgRepo,
-		LlmProfileRepo:   llmRepo,
-		BacklogRepo:      backlogRepo,
-		CountersRepo:     countersRepo,
-		CycleRepo:        cycleRepo,
-		PhaseRepo:        phaseRepo,
-		ArtifactRepo:     artRepo,
-		ConversationRepo: convRepo,
-		AttachmentRepo:   attRepo,
-		ChangeSetRepo:    csRepo,
-		ChangeChunkRepo:  ccRepo,
-		EventRepo:        evRepo,
-		Reconstructor:    reconstructor,
-		ConfigService:    configSvc,
-		StatusService:    statusSvc,
-		FilesService:     filesSvc,
+		Conn:               conn,
+		ProjectRoot:        projectRoot,
+		UoW:                uow,
+		FsRepo:             fsRepo,
+		ProjectRepo:        projRepo,
+		ConfigRepo:         cfgRepo,
+		LlmProfileRepo:     llmRepo,
+		BacklogRepo:        backlogRepo,
+		CountersRepo:       countersRepo,
+		CycleRepo:          cycleRepo,
+		PhaseRepo:          phaseRepo,
+		ArtifactRepo:       artRepo,
+		ConversationRepo:   convRepo,
+		AttachmentRepo:     attRepo,
+		ChangeSetRepo:      csRepo,
+		ChangeChunkRepo:    ccRepo,
+		EventRepo:          evRepo,
+		Reconstructor:      reconstructor,
+		ConfigService:      configSvc,
+		StatusService:      statusSvc,
+		FilesService:       filesSvc,
+		BacklogSyncService: backlogSyncSvc,
+		ValidateService:    validateSvc,
+		PhaseConvService:   phaseConvSvc,
+		ChangesService:     changesSvc,
+		CycleService:       cycleSvc,
 	}, nil
 }
 
