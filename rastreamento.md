@@ -214,3 +214,17 @@ Comandos executados:
 Resultado: Todos os 6 ciclos (30 tarefas) da v2.0 implementados, testados e validados com sucesso.
 Pendências: Provisionamento inicial na VPS via vps-create-proj.bat / vps-criar_github_secrets.bat (se ainda não executado).
 ```
+
+---
+
+## Ajustes no site — temas e abertura da Metodologia
+
+```text
+Data/hora: 2026-11-28, fuso America/Sao_Paulo
+Solicitação: Corrigir contraste dos botões, adicionar temas e eliminar a tela de espera da Metodologia.
+Decisões: Tema do sistema por padrão e preferência local. A entrada da Metodologia renderiza o primeiro capítulo usando o mesmo componente das páginas de capítulo.
+Arquivos afetados: website/src, website/test/methodology.test.mjs, tarefas.md.
+Comandos executados: npm --prefix website run build; node --test website/test/methodology.test.mjs; git diff --check; smoke em Chromium via Playwright sobre o build servido por Astro.
+Resultado: 63 páginas geradas, 2 testes de regressão aprovados, troca e persistência do tema verificadas, contraste do botão medido em 6,78:1 e sete rotas verificadas a 320 px.
+Pendências: Publicação em produção. Site sem scripts configurados de lint ou cobertura. Nenhum ciclo MEDE foi iniciado ou encerrado.
+```

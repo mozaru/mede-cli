@@ -42,14 +42,14 @@ const activePath = activeItem?.path || '';
     </ul>
   </div>
   
-  <div style="margin-top: 3rem; padding: 1rem; background-color: rgba(6, 17, 41, 0.02); border-radius: 8px; border: 1px solid hsl(var(--color-border));">
-    <p style="font-size: 0.8rem; color: hsl(var(--color-text-muted)); margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase;">
+  <div style="margin-top: 3rem; padding: 1rem; background-color: var(--color-surface-hover); border-radius: 8px; border: 1px solid var(--color-border);">
+    <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase;">
       {lang === 'pt-BR' ? 'Conceito Primeiro' : 'Theory First'}
     </p>
     <p style="font-size: 0.85rem; margin-bottom: 0.75rem;">
       {lang === 'pt-BR' ? 'Entenda a metodologia teórica MEDE antes de operar a CLI.' : 'Understand the theoretical MEDE methodology before operating the CLI.'}
     </p>
-    <a href={localizePath('/metodologia', lang)} style="font-size: 0.85rem; font-weight: 700; color: hsl(var(--color-primary)); display: inline-flex; align-items: center; gap: 0.25rem;">
+    <a href={localizePath('/metodologia', lang)} style="font-size: 0.85rem; font-weight: 700; color: var(--color-primary); display: inline-flex; align-items: center; gap: 0.25rem;">
       {lang === 'pt-BR' ? 'Ler os Artigos' : 'Read the Papers'} &rarr;
     </a>
   </div>

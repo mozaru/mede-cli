@@ -1585,3 +1585,8 @@ Valida na prática ("dogfooding") a nova versão 2.0 em Go sem API Key: o própr
   - Inversão de controle sem API Key, isolamento de contexto por fase e loop automático em `approve -a`: cobertos no Épico 4 (`0016`, `0017`, `0019`).
   - Operação híbrida mantendo suporte opcional a API Key / OAuth / ADC / Ollama + TUI/REPL Charmbracelet: coberta no Épico 5 (`0021` a `0024`).
 - **Lacunas identificadas:** Nenhuma lacuna de escopo identificada.
+
+## Manutenção do site
+
+- **Concluído** — Melhorar o contraste dos botões e oferecer tema automático, claro e escuro com preferência persistida.
+- **Concluído** — Renderizar o primeiro capítulo diretamente na entrada da Metodologia em português e inglês, eliminando a espera do redirecionamento.

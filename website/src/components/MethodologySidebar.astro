@@ -3,7 +3,12 @@ import { getCollection } from 'astro:content';
 import { getLangFromUrl, localizePath } from '../i18n/utils';
 
 const lang = getLangFromUrl(Astro.url);
-const pathname = Astro.url.pathname;
+interface Props {
+  activePath?: string;
+}
+
+const { activePath } = Astro.props;
+const pathname = activePath ? localizePath(activePath, lang) : Astro.url.pathname;
 
 const allEntries = await getCollection('metodologia');
 const prefixLower = lang === 'pt-BR' ? 'pt-br/' : 'en/';
@@ -142,7 +147,7 @@ function isActive(itemPath: string) {
 <aside class="docs-sidebar">
   {activeGroups.map(group => (
     <div class="sidebar-section" style="margin-bottom: 1.75rem;">
-      <h3 class="sidebar-title" style="font-size: 0.75rem; font-weight: 700; color: hsl(var(--color-primary)); text-transform: uppercase; border-left: 2px solid hsl(var(--color-border)); padding-left: 0.5rem; margin-bottom: 0.5rem;">
+      <h3 class="sidebar-title" style="font-size: 0.75rem; font-weight: 700; color: var(--color-primary); text-transform: uppercase; border-left: 2px solid var(--color-border); padding-left: 0.5rem; margin-bottom: 0.5rem;">
         {group.title}
       </h3>
       <ul class="sidebar-menu" style="padding-left: 0.75rem;">
@@ -151,6 +156,7 @@ function isActive(itemPath: string) {
             <a 
               href={localizePath(item.path, lang)} 
               class:list={['sidebar-link', { active: isActive(item.path) }]}
+              aria-current={isActive(item.path) ? 'page' : undefined}
               style="font-size: 0.85rem; padding: 0.25rem 0.5rem;"
             >
               {item.label}
@@ -161,14 +167,14 @@ function isActive(itemPath: string) {
     </div>
   ))}
   
-  <div style="margin-top: 3rem; padding: 1rem; background-color: rgba(6, 17, 41, 0.02); border-radius: 8px; border: 1px solid hsl(var(--color-border));">
-    <p style="font-size: 0.8rem; color: hsl(var(--color-text-muted)); margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase;">
+  <div style="margin-top: 3rem; padding: 1rem; background-color: var(--color-surface-hover); border-radius: 8px; border: 1px solid var(--color-border);">
+    <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase;">
       {lang === 'pt-BR' ? 'Mão na Massa' : 'Practice First'}
     </p>
     <p style="font-size: 0.85rem; margin-bottom: 0.75rem;">
       {lang === 'pt-BR' ? 'Aprenda a rodar a ferramenta CLI no seu projeto local.' : 'Learn how to run the CLI tool in your local project.'}
     </p>
-    <a href={localizePath('/cli', lang)} style="font-size: 0.85rem; font-weight: 700; color: hsl(var(--color-primary)); display: inline-flex; align-items: center; gap: 0.25rem;">
+    <a href={localizePath('/cli', lang)} style="font-size: 0.85rem; font-weight: 700; color: var(--color-primary); display: inline-flex; align-items: center; gap: 0.25rem;">
       {lang === 'pt-BR' ? 'Ver Guia da CLI' : 'View CLI Guide'} &rarr;
     </a>
   </div>

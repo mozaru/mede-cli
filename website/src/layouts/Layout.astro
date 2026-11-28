@@ -20,6 +20,36 @@ const lang = getLangFromUrl(Astro.url);
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
+		<script is:inline>
+			(() => {
+				const key = "mede-site-theme";
+				const root = document.documentElement;
+				const applyTheme = (theme) => {
+					if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+					else delete root.dataset.theme;
+				};
+
+				try {
+					applyTheme(localStorage.getItem(key));
+				} catch {
+					applyTheme("auto");
+				}
+
+				document.addEventListener("DOMContentLoaded", () => {
+					const select = document.querySelector("#site-theme");
+					select.value = root.dataset.theme ?? "auto";
+					select.closest(".theme-selector").hidden = false;
+					select.addEventListener("change", () => {
+						applyTheme(select.value);
+						try {
+							localStorage.setItem(key, select.value);
+						} catch {
+							// The selection still applies to this page when storage is unavailable.
+						}
+					});
+				}, { once: true });
+			})();
+		</script>
 		<title>{title}</title>
 	</head>
 	<body>

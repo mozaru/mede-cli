@@ -6,7 +6,7 @@ import Layout from '../layouts/Layout.astro';
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem;">
+        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: color-mix(in srgb, var(--color-accent) 10%, transparent); color: var(--color-accent); font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem;">
           v2.0 em Go • Binário Único + Servidor MCP stdio
         </span>
         <h1 class="hero-title">
@@ -45,11 +45,11 @@ import Layout from '../layouts/Layout.astro';
     </div>
   </section>
 
-  <section style="padding: 5rem 0; background-color: hsl(var(--color-card));">
+  <section style="padding: 5rem 0; background-color: var(--color-card);">
     <div class="container">
       <div style="text-align: center; max-width: 50rem; margin: 0 auto 4rem auto;">
         <h2 style="font-size: 2.25rem; margin-bottom: 1rem;">Por que o MEDE-CLI v2.0?</h2>
-        <p style="color: hsl(var(--color-text-muted)); font-size: 1.1rem;">
+        <p style="color: var(--color-text-muted); font-size: 1.1rem;">
           Toda a governança da metodologia MEDE em um único executável Go sem dependências externas, pronto para trabalhar junto com o seu agente de IA favorito.
         </p>
       </div>
@@ -82,7 +82,7 @@ import Layout from '../layouts/Layout.astro';
     </div>
   </section>
 
-  <section style="padding: 5rem 0; background: linear-gradient(135deg, hsl(var(--color-dark-bg)) 0%, hsl(220, 60%, 15%) 100%); color: #fff; text-align: center;">
+  <section style="padding: 5rem 0; color-scheme: dark; background: linear-gradient(135deg, hsl(var(--color-dark-bg)) 0%, hsl(220, 60%, 15%) 100%); color: #fff; text-align: center;">
     <div class="container" style="max-width: 48rem;">
       <h2 style="font-size: 2.25rem; color: #fff; margin-bottom: 1rem;">100% Livre e Open Source (Apache 2.0)</h2>
       <p style="opacity: 0.85; font-size: 1.1rem; margin-bottom: 2.5rem;">

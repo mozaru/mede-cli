@@ -6,7 +6,7 @@ import Layout from '../../layouts/Layout.astro';
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem;">
+        <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: color-mix(in srgb, var(--color-accent) 10%, transparent); color: var(--color-accent); font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem;">
           v2.0 in Go • Single Binary + MCP stdio Server
         </span>
         <h1 class="hero-title">
@@ -44,11 +44,11 @@ import Layout from '../../layouts/Layout.astro';
     </div>
   </section>
 
-  <section style="padding: 5rem 0; background-color: hsl(var(--color-card));">
+  <section style="padding: 5rem 0; background-color: var(--color-card);">
     <div class="container">
       <div style="text-align: center; max-width: 50rem; margin: 0 auto 4rem auto;">
         <h2 style="font-size: 2.25rem; margin-bottom: 1rem;">Why MEDE-CLI v2.0?</h2>
-        <p style="color: hsl(var(--color-text-muted)); font-size: 1.1rem;">
+        <p style="color: var(--color-text-muted); font-size: 1.1rem;">
           Full MEDE governance in a single static Go executable with zero external runtime dependencies.
         </p>
       </div>

@@ -1,0 +1,33 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getLangFromUrl } from '../i18n/utils';
+import Layout from '../layouts/Layout.astro';
+import MethodologySidebar from './MethodologySidebar.astro';
+
+interface Props {
+  entry?: CollectionEntry<'metodologia'>;
+}
+
+const lang = getLangFromUrl(Astro.url);
+const prefix = lang === 'pt-BR' ? 'pt-br/' : 'en/';
+const entry = Astro.props.entry ?? (await getCollection('metodologia'))
+  .filter(item => item.id.toLowerCase().startsWith(prefix))
+  .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.id.localeCompare(b.id))[0];
+
+if (!entry) {
+  throw new Error("Missing methodology content for " + lang);
+}
+
+const { Content } = await render(entry);
+const articlePath = "/metodologia/" + entry.id.slice(prefix.length);
+const titleSuffix = lang === 'pt-BR' ? 'Metodologia MEDE' : 'MEDE Methodology';
+---
+
+<Layout title={entry.data.title + " - " + titleSuffix}>
+  <div class="docs-layout">
+    <MethodologySidebar activePath={articlePath} />
+    <article class="docs-content prose">
+      <Content />
+    </article>
+  </div>
+</Layout>

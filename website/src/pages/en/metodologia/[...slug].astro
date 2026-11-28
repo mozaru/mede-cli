@@ -1,7 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Layout from '../../../layouts/Layout.astro';
-import MethodologySidebar from '../../../components/MethodologySidebar.astro';
+import { getCollection } from 'astro:content';
+import MethodologyArticle from '../../../components/MethodologyArticle.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('metodologia');
@@ -20,14 +19,6 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
 ---
 
-<Layout title={`${entry.data.title} - MEDE Methodology`}>
-  <div class="docs-layout">
-    <MethodologySidebar />
-    <article class="docs-content prose">
-      <Content />
-    </article>
-  </div>
-</Layout>
+<MethodologyArticle entry={entry} />

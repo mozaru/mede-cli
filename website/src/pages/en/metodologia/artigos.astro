@@ -117,9 +117,9 @@ const articles = [
 
       <div style="display: flex; flex-direction: column; gap: 2rem; margin-top: 2rem;">
         {articles.map((art) => (
-          <div style="background-color: hsl(var(--color-card)); border: 1px solid hsl(var(--color-border)); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: var(--shadow-sm);">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; border-bottom: 1px dashed hsl(var(--color-border)); padding-bottom: 0.5rem;">
-              <span style="font-weight: 800; font-size: 1.1rem; color: hsl(var(--color-accent));">Paper {art.num}</span>
+          <div style="background-color: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.75rem; box-shadow: var(--shadow-sm);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; border-bottom: 1px dashed var(--color-border); padding-bottom: 0.5rem;">
+              <span style="font-weight: 800; font-size: 1.1rem; color: var(--color-accent);">Paper {art.num}</span>
               <span style="font-size: 0.8rem; font-family: var(--font-mono); opacity: 0.6;">DOI: {art.doi}</span>
             </div>
             
@@ -129,7 +129,7 @@ const articles = [
               </a>
             </h3>
             
-            <p style="font-size: 0.95rem; color: hsl(var(--color-text-muted)); margin-bottom: 1.25rem;">
+            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-bottom: 1.25rem;">
               {art.description}
             </p>
             
@@ -140,7 +140,7 @@ const articles = [
               <a href={art.downloadEn} class="btn btn-outline" style="padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.25rem;">
                 📥 English (PDF)
               </a>
-              <a href={art.recordUrl} target="_blank" rel="noopener noreferrer" style="padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.85rem; color: hsl(var(--color-text-muted)); font-weight: 600;">
+              <a href={art.recordUrl} target="_blank" rel="noopener noreferrer" style="padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.85rem; color: var(--color-text-muted); font-weight: 600;">
                 🔗 Zenodo Record &rarr;
               </a>
             </div>
