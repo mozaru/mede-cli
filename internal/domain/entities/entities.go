@@ -251,6 +251,7 @@ type MedeConfigModel struct {
 	ConfigVersion        int                             `json:"configVersion,omitempty"`
 	Language             string                          `json:"language"`
 	DocsRoot             string                          `json:"docsRoot"`
+	EnvFile              string                          `json:"envFile,omitempty"`
 	ProjectName          string                          `json:"projectName,omitempty"`
 	ClientName           string                          `json:"clientName,omitempty"`
 	SupplierName         string                          `json:"supplierName,omitempty"`

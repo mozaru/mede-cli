@@ -38,6 +38,8 @@ type Container struct {
 	PhaseConvService   *services.PhaseConversationService
 	ChangesService     *services.ChangesService
 	CycleService       *services.CycleService
+	LlmService         *services.LlmService
+	TuiViewModelSvc    *services.TuiViewModelService
 }
 
 func NewContainer(projectRoot string) (*Container, error) {
@@ -82,12 +84,14 @@ func NewContainer(projectRoot string) (*Container, error) {
 	backlogSyncSvc := services.NewBacklogSyncService(backlogRepo, countersRepo)
 	validateSvc := services.NewValidateService(projectRoot, fsRepo)
 	phaseConvSvc := services.NewPhaseConversationService(
-		projectRoot, fsRepo, convRepo, attRepo, artRepo, csRepo, ccRepo, phaseRepo, cycleRepo, backlogRepo, evRepo, backlogSyncSvc, nil,
+		projectRoot, fsRepo, convRepo, attRepo, artRepo, csRepo, ccRepo, phaseRepo, cycleRepo, backlogRepo, evRepo, backlogSyncSvc, services.NewHttpLlmRunner(),
 	)
 	changesSvc := services.NewChangesService(projRepo, cycleRepo, phaseRepo, csRepo, ccRepo, phaseConvSvc, statusSvc)
 	cycleSvc := services.NewCycleService(
 		projectRoot, uow, fsRepo, projRepo, cfgRepo, cycleRepo, phaseRepo, artRepo, csRepo, ccRepo, attRepo, convRepo, evRepo, reconstructor, phaseConvSvc, statusSvc,
 	)
+	llmSvc := services.NewLlmService(projectRoot, fsRepo)
+	tuiVmSvc := services.NewTuiViewModelService(projRepo, cycleRepo, phaseRepo, csRepo, ccRepo, backlogRepo, evRepo)
 
 	return &Container{
 		Conn:               conn,
@@ -116,6 +120,8 @@ func NewContainer(projectRoot string) (*Container, error) {
 		PhaseConvService:   phaseConvSvc,
 		ChangesService:     changesSvc,
 		CycleService:       cycleSvc,
+		LlmService:         llmSvc,
+		TuiViewModelSvc:    tuiVmSvc,
 	}, nil
 }
 

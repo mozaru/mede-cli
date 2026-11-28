@@ -26,5 +26,6 @@ func registerMCPCommand(root *cobra.Command, version string) {
 			return MCPServeFunc(ctx, version, cwd)
 		},
 	}
+	addMCPInstallSubcommand(mcpCmd)
 	root.AddCommand(mcpCmd)
 }

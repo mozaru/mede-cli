@@ -166,3 +166,27 @@ Comandos executados:
 Resultado: Sprint 4 concluída com E2E MCP de 12 fases e concorrência WAL aprovados.
 Pendências: Iniciar Ciclo 008 (Sprint 5 / Épico 5 — Provedores HTTP LLM, OAuth/Vault e TUI Bubble Tea).
 ```
+
+---
+
+## Ciclo 008 — Sprint 5: Provedores HTTP LLM, OAuth/Vault, REPL, TUI Bubble Tea, `.env.mede` e `mcp install`
+
+```text
+Data/hora: 2026-11-28T18:01:00-03:00
+Solicitação: Executar Sprint 5 / Épico 5 (DEI-20261128-001-RF-BLI-0021 a DEI-20261128-001-UX-BLI-0024), suporte prioritário a .env.mede / --env-file / envFile e comando mede-cli mcp install.
+Decisões:
+- Implementados provedores HTTP (OpenAI/OpenRouter, Anthropic, Gemini, Ollama, Azure), SecretVault AES-256-GCM, REPL e TUI com Charmbracelet Bubble Tea + Lipgloss.
+- Carregamento de ambiente priorizando .env.mede > .env (com suporte a --env-file e envFile no mede.config.json).
+- Comando mede-cli mcp install para registrar MCP e skills em Claude, Cursor, Antigravity e VS Code.
+Arquivos afetados:
+- internal/shared/{retry_and_crypto,env,env_test}.go
+- internal/infrastructure/llm/{providers,providers_test}.go
+- internal/application/services/llm_and_tui_services.go
+- internal/interface/cli/{llm_cmd,repl,repl_test,mcp_install,mcp_install_test,container,mcp_cmd,root}.go
+- internal/interface/tui/{model,model_test}.go
+- memory-stage-008.md
+Comandos executados:
+- CGO_ENABLED=0 go vet ./...; go test ./...; go build -o bin/mede-cli.exe ./cmd/mede-cli
+Resultado: Sprint 5 concluída com 100% dos testes passando em todos os pacotes.
+Pendências: Iniciar Ciclo 009 (Sprint 6 / Épico 6 — mede-cli update, remoção do legado v1, empacotamento, Website mede.11tech.com.br, Docker e CI/CD).
+```
