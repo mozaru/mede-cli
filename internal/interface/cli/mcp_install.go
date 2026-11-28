@@ -107,6 +107,17 @@ func InstallMCPConfigs(homeDir, projectRoot, agentFilter string, projectOnly, dr
 	return res, nil
 }
 
+func resolveMcpCommand() string {
+	exe, err := os.Executable()
+	if err == nil && exe != "" {
+		low := strings.ToLower(exe)
+		if !strings.Contains(low, "go-build") && !strings.HasSuffix(low, ".test.exe") && !strings.HasSuffix(low, ".test") {
+			return exe
+		}
+	}
+	return "mede-cli"
+}
+
 func upsertMcpJSON(path, serversKey string, dryRun bool) error {
 	rootObj := make(map[string]any)
 	if data, err := os.ReadFile(path); err == nil && len(strings.TrimSpace(string(data))) > 0 {
@@ -120,7 +131,7 @@ func upsertMcpJSON(path, serversKey string, dryRun bool) error {
 		servers = make(map[string]any)
 	}
 	servers["mede-cli"] = map[string]any{
-		"command": "mede-cli",
+		"command": resolveMcpCommand(),
 		"args":    []string{"mcp"},
 	}
 	rootObj[serversKey] = servers
