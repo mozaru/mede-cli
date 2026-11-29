@@ -1,0 +1,57 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getLangFromUrl, localizePath } from '../i18n/utils';
+import Layout from '../layouts/Layout.astro';
+import ManualSidebar from './ManualSidebar.astro';
+
+interface Props {
+  entry?: CollectionEntry<'manual'>;
+}
+
+const lang = getLangFromUrl(Astro.url);
+const prefix = lang === 'pt-BR' ? 'pt-br/' : 'en/';
+const allEntries = (await getCollection('manual'))
+  .filter(item => item.id.toLowerCase().startsWith(prefix))
+  .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.id.localeCompare(b.id));
+
+const entry = Astro.props.entry ?? allEntries[0];
+
+if (!entry) {
+  throw new Error('Missing manual content for ' + lang);
+}
+
+const { Content } = await render(entry);
+const currentIdx = allEntries.findIndex(item => item.id === entry.id);
+const prevEntry = currentIdx > 0 ? allEntries[currentIdx - 1] : null;
+const nextEntry = currentIdx >= 0 && currentIdx < allEntries.length - 1 ? allEntries[currentIdx + 1] : null;
+
+const articlePath = '/manual/' + entry.id.slice(prefix.length);
+const titleSuffix = lang === 'pt-BR' ? 'Manual MEDE-CLI' : 'MEDE-CLI Manual';
+---
+
+<Layout title={entry.data.title + ' — ' + titleSuffix} description={entry.data.description}>
+  <div class="docs-layout">
+    <ManualSidebar activePath={articlePath} />
+    <article class="docs-content prose">
+      <Content />
+      {(prevEntry || nextEntry) && (
+        <nav style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+          <div>
+            {prevEntry && (
+              <a href={localizePath('/manual/' + prevEntry.id.slice(prefix.length), lang)} class="btn btn-outline">
+                &larr; {prevEntry.data.title}
+              </a>
+            )}
+          </div>
+          <div>
+            {nextEntry && (
+              <a href={localizePath('/manual/' + nextEntry.id.slice(prefix.length), lang)} class="btn btn-primary">
+                {nextEntry.data.title} &rarr;
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
+    </article>
+  </div>
+</Layout>

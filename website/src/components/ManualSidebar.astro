@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import { getLangFromUrl, localizePath } from '../i18n/utils';
+
+interface Props {
+  activePath?: string;
+}
+
+const lang = getLangFromUrl(Astro.url);
+const prefix = lang === 'pt-BR' ? 'pt-br/' : 'en/';
+
+const entries = (await getCollection('manual'))
+  .filter(entry => entry.id.toLowerCase().startsWith(prefix))
+  .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.id.localeCompare(b.id));
+
+const currentPath = Astro.props.activePath || Astro.url.pathname;
+const normalizedCurrent = currentPath.replace(/\/$/, '') || '/';
+---
+
+<aside class="docs-sidebar">
+  <div class="sidebar-section">
+    <h3 class="sidebar-title">{lang === 'pt-BR' ? 'Academia & Manual MEDE-CLI' : 'MEDE-CLI Academy & Manual'}</h3>
+    <ul class="sidebar-menu">
+      {entries.map(entry => {
+        const slug = entry.id.slice(prefix.length);
+        const rawPath = `/manual/${slug}`;
+        const localized = localizePath(rawPath, lang);
+        const isActive = normalizedCurrent === localized || normalizedCurrent === rawPath || (normalizedCurrent === localizePath('/manual', lang) && entry === entries[0]);
+        return (
+          <li class="sidebar-item">
+            <a
+              href={localized}
+              class:list={['sidebar-link', { active: isActive }]}
+            >
+              {entry.data.title}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+
+  <div style="margin-top: 2rem; padding: 1rem; background-color: var(--color-surface-hover); border-radius: 8px; border: 1px solid var(--color-border);">
+    <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 0.5rem; font-weight: 600; text-transform: uppercase;">
+      {lang === 'pt-BR' ? 'Referência Rápida' : 'Quick Reference'}
+    </p>
+    <ul class="sidebar-menu" style="gap: 0.35rem;">
+      <li>
+        <a href={localizePath('/cli/comandos', lang)} class="sidebar-link" style="padding: 0.3rem 0.5rem; font-size: 0.85rem;">
+          {lang === 'pt-BR' ? 'Comandos CLI' : 'CLI Commands'}
+        </a>
+      </li>
+      <li>
+        <a href={localizePath('/metodologia', lang)} class="sidebar-link" style="padding: 0.3rem 0.5rem; font-size: 0.85rem;">
+          {lang === 'pt-BR' ? 'Livro da Metodologia' : 'Methodology Book'}
+        </a>
+      </li>
+      <li>
+        <a href={localizePath('/download', lang)} class="sidebar-link" style="padding: 0.3rem 0.5rem; font-size: 0.85rem;">
+          {lang === 'pt-BR' ? 'Baixar v2.1.0' : 'Download v2.1.0'}
+        </a>
+      </li>
+    </ul>
+  </div>
+</aside>

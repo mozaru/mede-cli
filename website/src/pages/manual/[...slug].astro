@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import ManualArticle from '../../components/ManualArticle.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('manual');
+  const ptEntries = entries.filter(entry => entry.id.toLowerCase().startsWith('pt-br/'));
+  return ptEntries.map(entry => {
+    const slug = entry.id.replace(/^(pt-br|pt-BR)\//i, '');
+    return {
+      params: { slug },
+      props: { entry },
+    };
+  });
+}
+
+const { entry } = Astro.props;
+---
+
+<ManualArticle entry={entry} />

@@ -358,3 +358,27 @@ Comandos executados:
 Resultado: 63 páginas geradas com sucesso e 2 testes aprovados; commit e push enviados para acionar o deploy da v2.1.0 na VPS.
 Pendências: Acompanhar a conclusão do workflow `deploy.yml` no GitHub Actions.
 ```
+
+---
+
+## Academia & Manual Multi-Página do MEDE-CLI — 2026-11-29
+
+```text
+Data/hora: 2026-11-29T11:03:00-03:00
+Solicitação: Transformar o manual de utilização em uma academia completa multi-página com guia passo a passo, casos de uso reais, exemplos de comandos, configuração MCP e referência completa.
+Decisões:
+- Criada a coleção Astro `manual` em `website/src/content/manual/{pt-BR,en}/` com 10 módulos progressivos por idioma e navegação anterior/próximo (`ManualSidebar.astro` + `ManualArticle.astro`).
+- Atualizado `Header.astro` para exibir `MEDE-CLI v2.1`.
+Arquivos afetados:
+- website/src/content.config.ts
+- website/src/components/{Header.astro,ManualSidebar.astro,ManualArticle.astro}
+- website/src/pages/{manual.astro,manual/[...slug].astro,en/manual.astro,en/manual/[...slug].astro}
+- website/src/content/manual/pt-BR/01-instalacao.md .. 10-referencia-comandos.md
+- website/src/content/manual/en/01-instalacao.md .. 10-referencia-comandos.md
+- rastreamento.md
+Comandos executados:
+- npm --prefix website run build
+- node --test website/test/methodology.test.mjs
+Resultado: 83 páginas estáticas geradas com sucesso (20 novas rotas do manual em PT-BR e EN) e 2/2 testes aprovados.
+Pendências: Realizar commit e push quando desejar publicar no hotsite.
+```
