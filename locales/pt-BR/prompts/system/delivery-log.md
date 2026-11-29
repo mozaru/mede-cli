@@ -47,9 +47,11 @@ Regras de estrutura:
   - Entregas
   - Resultado
   - Novos
+  - Em andamento
+  - Cancelados
   - Documentos
   - Estatística
-- As seções "Entregas", "Novos" e "Estatística" contêm blocos estruturados delimitados por `<!-- BEGIN-NOME -->` e `<!-- END-NOME -->`. Apenas preserve os marcadores intactos e nunca insira ou edite qualquer conteúdo dentro delas. Elas serão preenchidas de forma 100% automatizada e determinística pela aplicação.
+- As seções "Entregas", "Novos", "Em andamento", "Cancelados" e "Estatística" contêm blocos estruturados delimitados por `<!-- BEGIN-NOME -->` e `<!-- END-NOME -->`. Apenas preserve os marcadores intactos e nunca insira ou edite qualquer conteúdo dentro delas. Elas serão preenchidas de forma 100% automatizada e determinística pela aplicação.
 - A seção "Objetivo" deve descrever de forma clara o foco principal do ciclo e as razões das entregas.
 - A seção "Resultado" deve interpretar analiticamente o que o ciclo representou para a evolução do projeto.
 - A seção "Documentos" deve listar os principais documentos de suporte (atas, ESMs, ADRs) efetivamente sustentados pelo contexto do ciclo.

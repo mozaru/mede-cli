@@ -29,6 +29,60 @@ func newWebHandler(staticDir, dataDir string) http.Handler {
 		_, _ = w.Write([]byte("ok"))
 	})
 
+	mux.HandleFunc("/api/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+		sumsPath := filepath.Join(staticDir, "downloads", "SHA256SUMS")
+		raw, err := os.ReadFile(sumsPath)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		scheme := "https"
+		if r.TLS == nil && strings.HasPrefix(r.Host, "127.0.0.1") || strings.HasPrefix(r.Host, "localhost") {
+			scheme = "http"
+		}
+		if proto := r.Header.Get("X-Forwarded-Proto"); proto != "" {
+			scheme = proto
+		}
+		baseURL := scheme + "://" + r.Host + "/downloads"
+		if r.Host == "" {
+			baseURL = "https://mede.11tech.com.br/downloads"
+		}
+		type asset struct {
+			Name               string `json:"name"`
+			BrowserDownloadURL string `json:"browser_download_url"`
+		}
+		var assets []asset
+		version := ""
+		for _, line := range strings.Split(string(raw), "\n") {
+			fields := strings.Fields(line)
+			if len(fields) < 2 {
+				continue
+			}
+			name := strings.TrimPrefix(fields[1], "*")
+			if !strings.HasPrefix(name, "mede-cli-") {
+				continue
+			}
+			if version == "" {
+				rest := strings.TrimPrefix(name, "mede-cli-")
+				if parts := strings.SplitN(rest, "-", 2); len(parts) == 2 && parts[0] != "" {
+					version = parts[0]
+				}
+			}
+			assets = append(assets, asset{Name: name, BrowserDownloadURL: baseURL + "/" + name})
+		}
+		if version == "" {
+			http.NotFound(w, r)
+			return
+		}
+		assets = append(assets, asset{Name: "SHA256SUMS", BrowserDownloadURL: baseURL + "/SHA256SUMS"})
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"tag_name": "v" + strings.TrimPrefix(version, "v"),
+			"html_url": "https://mede.11tech.com.br/download",
+			"assets":   assets,
+		})
+	})
+
 	mux.HandleFunc("/api/download-leads", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

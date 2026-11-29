@@ -156,3 +156,50 @@ func TestSelfUpdate(t *testing.T) {
 		t.Fatalf("extractBinaryFromArchive(%s) failed: got=%q err=%v", otherOS, gotOther, err)
 	}
 }
+
+func TestSelfUpdateFromSHA256SUMSRawBinary(t *testing.T) {
+	expectedBin := []byte("raw-binary-v2.1.0")
+	sum := sha256.Sum256(expectedBin)
+	rawExt := ""
+	if runtime.GOOS == "windows" {
+		rawExt = ".exe"
+	}
+	assetName := "mede-cli-2.1.0-" + runtime.GOOS + "-" + runtime.GOARCH + rawExt
+	checksumLine := hex.EncodeToString(sum[:]) + "  " + assetName + "\n"
+
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/downloads/SHA256SUMS":
+			_, _ = w.Write([]byte(checksumLine))
+		case "/downloads/" + assetName:
+			_, _ = w.Write(expectedBin)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	t.Setenv("MEDE_UPDATE_URL", srv.URL+"/downloads/SHA256SUMS")
+
+	tmpDir := t.TempDir()
+	targetExe := filepath.Join(tmpDir, "mede-cli"+rawExt)
+	if err := os.WriteFile(targetExe, []byte("old-v2.0.0"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := SelfUpdate("2.0.0", targetExe, false)
+	if err != nil {
+		t.Fatalf("SelfUpdate from SHA256SUMS failed: %v", err)
+	}
+	if !res.Updated || res.NewVersion != "2.1.0" {
+		t.Fatalf("unexpected SelfUpdateResult: %+v", res)
+	}
+	got, err := os.ReadFile(targetExe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(expectedBin) {
+		t.Fatalf("expected raw binary %q, got %q", expectedBin, got)
+	}
+}

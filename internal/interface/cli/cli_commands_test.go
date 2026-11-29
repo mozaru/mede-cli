@@ -100,7 +100,7 @@ func TestCLICommandsEndToEnd(t *testing.T) {
 	if err := runCLI(t, "files"); err != nil {
 		t.Fatalf("files: %v", err)
 	}
-	ataFile := filepath.Join(dir, "docs", "atas-de-reuniao", "ata-"+time.Now().Format("2006-01-02")+"-001.md")
+	ataFile := filepath.Join(dir, "docs", "atas-de-reuniao", "ata-"+time.Now().Format("20060102")+"-001.md")
 	if err := runCLI(t, "cat", ataFile); err != nil {
 		t.Fatalf("cat: %v", err)
 	}

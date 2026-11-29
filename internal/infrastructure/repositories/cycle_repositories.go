@@ -18,9 +18,9 @@ func NewCycleRepository(uow interfaces.IUnitOfWork) *CycleRepository {
 }
 
 func (r *CycleRepository) GetCurrent(projectID int64) (*entities.Cycle, error) {
-	row := r.uow.Executor().QueryRow(`SELECT id, projectId, status, currentPhaseIndex, phaseCount, autoMode, startedAt, COALESCE(finishedAt,'') FROM Cycle WHERE projectId = ? AND status != 'CLOSED' ORDER BY id DESC LIMIT 1`, projectID)
+	row := r.uow.Executor().QueryRow(`SELECT id, projectId, COALESCE(cycleNumber,0), status, currentPhaseIndex, phaseCount, autoMode, startedAt, COALESCE(finishedAt,'') FROM Cycle WHERE projectId = ? AND status != 'CLOSED' ORDER BY id DESC LIMIT 1`, projectID)
 	var c entities.Cycle
-	if err := row.Scan(&c.ID, &c.ProjectID, &c.Status, &c.CurrentPhaseIndex, &c.PhaseCount, &c.AutoMode, &c.StartedAt, &c.FinishedAt); err != nil {
+	if err := row.Scan(&c.ID, &c.ProjectID, &c.CycleNumber, &c.Status, &c.CurrentPhaseIndex, &c.PhaseCount, &c.AutoMode, &c.StartedAt, &c.FinishedAt); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
@@ -30,9 +30,9 @@ func (r *CycleRepository) GetCurrent(projectID int64) (*entities.Cycle, error) {
 }
 
 func (r *CycleRepository) GetByID(id int64) (*entities.Cycle, error) {
-	row := r.uow.Executor().QueryRow(`SELECT id, projectId, status, currentPhaseIndex, phaseCount, autoMode, startedAt, COALESCE(finishedAt,'') FROM Cycle WHERE id = ?`, id)
+	row := r.uow.Executor().QueryRow(`SELECT id, projectId, COALESCE(cycleNumber,0), status, currentPhaseIndex, phaseCount, autoMode, startedAt, COALESCE(finishedAt,'') FROM Cycle WHERE id = ?`, id)
 	var c entities.Cycle
-	if err := row.Scan(&c.ID, &c.ProjectID, &c.Status, &c.CurrentPhaseIndex, &c.PhaseCount, &c.AutoMode, &c.StartedAt, &c.FinishedAt); err != nil {
+	if err := row.Scan(&c.ID, &c.ProjectID, &c.CycleNumber, &c.Status, &c.CurrentPhaseIndex, &c.PhaseCount, &c.AutoMode, &c.StartedAt, &c.FinishedAt); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
@@ -43,8 +43,8 @@ func (r *CycleRepository) GetByID(id int64) (*entities.Cycle, error) {
 
 func (r *CycleRepository) Insert(c entities.Cycle) (entities.Cycle, error) {
 	res, err := r.uow.Executor().Exec(
-		`INSERT INTO Cycle (projectId, status, currentPhaseIndex, phaseCount, autoMode, startedAt, finishedAt) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		c.ProjectID, c.Status, c.CurrentPhaseIndex, c.PhaseCount, c.AutoMode, c.StartedAt, c.FinishedAt,
+		`INSERT INTO Cycle (projectId, cycleNumber, status, currentPhaseIndex, phaseCount, autoMode, startedAt, finishedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		c.ProjectID, c.CycleNumber, c.Status, c.CurrentPhaseIndex, c.PhaseCount, c.AutoMode, c.StartedAt, c.FinishedAt,
 	)
 	if err != nil {
 		return c, err

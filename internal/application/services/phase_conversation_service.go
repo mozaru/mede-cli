@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -105,6 +107,30 @@ func (s *PhaseConversationService) ComputeCycleNumber(cfg entities.MedeConfigMod
 	return count + 1
 }
 
+var cycleNumFromPathRe = regexp.MustCompile(`-(\d{3})(?:-[^/\\]+)?\.md$`)
+
+// resolveCycleNumber returns the cycle number locked at cycle creation, falling
+// back to parsing historical phase output paths or counting ata files.
+func (s *PhaseConversationService) resolveCycleNumber(cycle *entities.Cycle, cfg entities.MedeConfigModel) int {
+	if cycle != nil {
+		if cycle.CycleNumber > 0 {
+			return cycle.CycleNumber
+		}
+		if phases, err := s.phaseRepo.List(cycle.ID); err == nil {
+			for _, ph := range phases {
+				if ph.DocTypeOutput == "HISTORICAL" && ph.OutputFile != "" {
+					if m := cycleNumFromPathRe.FindStringSubmatch(ph.OutputFile); m != nil {
+						if n, convErr := strconv.Atoi(m[1]); convErr == nil && n > 0 {
+							return n
+						}
+					}
+				}
+			}
+		}
+	}
+	return s.ComputeCycleNumber(cfg)
+}
+
 // PreparePhasePrompt assembles the minimal causal context and compressed output
 // document for the current phase without invoking any external LLM.
 func (s *PhaseConversationService) PreparePhasePrompt(
@@ -121,7 +147,7 @@ func (s *PhaseConversationService) PreparePhasePrompt(
 	}
 
 	prevCSPath := filepath.Join(s.projectRoot, cfg.DocsRoot, cfg.FileNames.CurrentState)
-	cycleNum := s.ComputeCycleNumber(cfg)
+	cycleNum := s.resolveCycleNumber(cycle, cfg)
 	refDate := time.Now().UTC().Format("2006-01-02")
 	if cycle != nil && strings.Contains(cycle.StartedAt, "T") {
 		refDate = strings.Split(cycle.StartedAt, "T")[0]
@@ -288,7 +314,7 @@ func (s *PhaseConversationService) ProcessPhaseResponse(
 		return nil, err
 	}
 
-	cycleNum := s.ComputeCycleNumber(cfg)
+	cycleNum := s.resolveCycleNumber(cycle, cfg)
 	refDate := time.Now().UTC().Format("2006-01-02")
 	if cycle != nil && strings.Contains(cycle.StartedAt, "T") {
 		refDate = strings.Split(cycle.StartedAt, "T")[0]

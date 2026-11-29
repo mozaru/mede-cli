@@ -7,6 +7,22 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [2.1.0] - 2026-11-29
+
+### Adicionado
+- **Suporte completo a itens `Cancelado` e `Em andamento` no LEG:** Adicionados os blocos determinísticos `TABELA_EM_ANDAMENTO`, `TABELA_CANCELADOS`, `TOTAL_EM_ANDAMENTO` e `TOTAL_CANCELADOS` em `PromptPlaceholderBuilder` e nos templates de Delivery Log (`pt-BR` e `en-US`), além da coluna `Status` em `TABELA_ENTREGUES`.
+- **Validação de indicador de cancelados:** `ConsistencyCheckerService.checkIndicators` agora valida também `Itens cancelados` quando presente em `situacao-atual.md`.
+- **Endpoint `/api/releases/latest` no `mede-web`:** O servidor do hotsite `https://mede.11tech.com.br/` passa a expor metadados da release mais recente a partir de `downloads/SHA256SUMS`.
+
+### Corrigido
+- **Comandos `check` e `update` com erro HTTP 404:** `update_cmd.go` agora consulta `https://mede.11tech.com.br/api/releases/latest` e faz fallback automático para `https://mede.11tech.com.br/downloads/SHA256SUMS` (com suporte a download e verificação SHA-256 dos binários diretos) e GitHub Releases.
+- **Cabeçalho de ciclo do LEG um número à frente:** Persistência de `cycleNumber` na entidade `Cycle` (migração SQLite v3 + fallback em `PhaseConversationService.resolveCycleNumber`), impedindo incremento do número do ciclo após a geração da ATA na fase 2.
+- **Nomenclatura de artefatos históricos:** `CycleService.Begin` e `BacklogSyncService.ApplyExtraction` padronizados para o formato `prefixo-AAAAMMDD-NNN` sem hífens na data, conforme especificação MEDE.
+- **Replay e validação de itens antigos (`validate` / `mede_validate`):**
+  - `BacklogReplayService.Replay` agora ordena arquivos históricos (`esm` e `leg`) por número de ciclo e data normalizada (suportando `AAAAMMDD`, `AAAA-MM-DD` e sufixos `-slug`).
+  - Tabelas legadas de `## Entregas` em `leg-*.md` sem coluna `Status` (identificadas por `Ciclo de Entrega` / `Delivery Cycle`) inferem status `Concluído` durante o replay.
+  - Alinhamento de `countPending` e `BuildCurrentStateIndicators` para contabilizar `Aguardando formalização` junto aos itens pendentes.
+
 ## [2.0.0] - 2026-11-28
 
 ### Alterado (Breaking Change — Migração para Go)

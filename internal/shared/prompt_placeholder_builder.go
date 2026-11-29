@@ -49,11 +49,15 @@ var allPlaceholderKeys = []string{
 	"##CICLO_CORRENTE##",
 	"##DATA_REFERENCIA##",
 	"##TOTAL_ENTREGUES##",
+	"##TOTAL_EM_ANDAMENTO##",
 	"##TOTAL_PENDENTES##",
+	"##TOTAL_CANCELADOS##",
 	"##TOTAL_ENTREGUES_CICLO##",
 	"##NOVOS_CICLO##",
 	"##PERCENTUAL_ENTREGA##",
 	"##TABELA_ENTREGUES##",
+	"##TABELA_EM_ANDAMENTO##",
+	"##TABELA_CANCELADOS##",
 	"##TABELA_PENDENTES##",
 	"##TABELA_NOVOS_CICLO##",
 }
@@ -123,11 +127,15 @@ func (b *PromptPlaceholderBuilder) BuildAll(projectID int64, previousCurrentStat
 		"##CICLO_CORRENTE##":             cycleStr,
 		"##DATA_REFERENCIA##":            refDate,
 		"##TOTAL_ENTREGUES##":            fmt.Sprintf("%d", totalDelivered),
+		"##TOTAL_EM_ANDAMENTO##":         fmt.Sprintf("%d", countInProgress(items)),
 		"##TOTAL_PENDENTES##":            fmt.Sprintf("%d", countPending(items)),
+		"##TOTAL_CANCELADOS##":           fmt.Sprintf("%d", countCancelled(items)),
 		"##TOTAL_ENTREGUES_CICLO##":      fmt.Sprintf("%d", deliveredCycle),
 		"##NOVOS_CICLO##":                fmt.Sprintf("%d", newCycle),
 		"##PERCENTUAL_ENTREGA##":         formatPercent(pct) + "%",
 		"##TABELA_ENTREGUES##":           buildEntreguesTable(comps),
+		"##TABELA_EM_ANDAMENTO##":        buildEmAndamentoTable(comps),
+		"##TABELA_CANCELADOS##":          buildCanceladosTable(comps),
 		"##TABELA_PENDENTES##":           buildPendentesTable(items),
 		"##TABELA_NOVOS_CICLO##":         buildNovosCicloTable(comps),
 	}
@@ -159,7 +167,7 @@ func (b *PromptPlaceholderBuilder) BuildCurrentStateIndicators(projectID int64, 
 	cor, aju, evo, bli, rnOp := 0, 0, 0, 0, 0
 	for _, it := range items {
 		ns := enums.NormalizeStatus(it.Status)
-		if ns != "pendente" && ns != "aguardando" {
+		if ns != "pendente" && ns != "aguardando" && ns != "aguardando formalizacao" {
 			continue
 		}
 		switch strings.ToUpper(strings.TrimSpace(it.InterventionType)) {
@@ -339,18 +347,54 @@ func buildEntreguesTable(comps []itemComparison) string {
 				c.Current.Description,
 				c.Current.Source,
 				c.Current.Deliver,
+				c.Current.Status,
 				c.Current.Ata,
 			})
 		}
 	}
-	return toMarkdownTable([]string{"ID", "Tipo", "Nome", "Origem", "Ciclo de Entrega", "Observação"}, rows)
+	return toMarkdownTable([]string{"ID", "Tipo", "Nome", "Origem", "Ciclo de Entrega", "Status", "Observação"}, rows)
+}
+
+func buildEmAndamentoTable(comps []itemComparison) string {
+	var rows [][]string
+	for _, c := range comps {
+		if enums.NormalizeStatus(c.Current.Status) == "em andamento" &&
+			(c.Previous == nil || enums.NormalizeStatus(c.Previous.Status) != "em andamento") {
+			rows = append(rows, []string{
+				c.Current.ImmutableID,
+				c.Current.Nature + "/" + c.Current.InterventionType,
+				c.Current.Description,
+				c.Current.Source,
+				c.Current.Status,
+			})
+		}
+	}
+	return toMarkdownTable([]string{"ID", "Tipo", "Nome", "Origem", "Status"}, rows)
+}
+
+func buildCanceladosTable(comps []itemComparison) string {
+	var rows [][]string
+	for _, c := range comps {
+		if enums.NormalizeStatus(c.Current.Status) == "cancelado" &&
+			(c.Previous == nil || enums.NormalizeStatus(c.Previous.Status) != "cancelado") {
+			rows = append(rows, []string{
+				c.Current.ImmutableID,
+				c.Current.Nature + "/" + c.Current.InterventionType,
+				c.Current.Description,
+				c.Current.Source,
+				c.Current.Status,
+				c.Current.Ata,
+			})
+		}
+	}
+	return toMarkdownTable([]string{"ID", "Tipo", "Nome", "Origem", "Status", "Observação"}, rows)
 }
 
 func buildPendentesTable(items []entities.BacklogItem) string {
 	var pend []entities.BacklogItem
 	for _, it := range items {
 		ns := enums.NormalizeStatus(it.Status)
-		if ns == "pendente" || ns == "aguardando" || ns == "em andamento" {
+		if ns == "pendente" || ns == "aguardando" || ns == "aguardando formalizacao" || ns == "em andamento" {
 			pend = append(pend, it)
 		}
 	}
@@ -432,7 +476,7 @@ func countPending(items []entities.BacklogItem) int {
 	c := 0
 	for _, it := range items {
 		ns := enums.NormalizeStatus(it.Status)
-		if ns == "pendente" || ns == "aguardando" {
+		if ns == "pendente" || ns == "aguardando" || ns == "aguardando formalizacao" {
 			c++
 		}
 	}

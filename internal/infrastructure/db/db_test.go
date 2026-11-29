@@ -17,8 +17,8 @@ func TestSqliteMigrationsAndUnitOfWork(t *testing.T) {
 	if err := conn.QueryRow("PRAGMA user_version;").Scan(&uv); err != nil {
 		t.Fatalf("scan user_version: %v", err)
 	}
-	if uv != 2 {
-		t.Fatalf("expected user_version=2, got %d", uv)
+	if uv != 3 {
+		t.Fatalf("expected user_version=3, got %d", uv)
 	}
 
 	uow := NewUnitOfWork(conn)

@@ -175,3 +175,7 @@ CREATE TABLE IF NOT EXISTS OperationalEvent (
 	FOREIGN KEY (phaseId) REFERENCES Phase(id) ON UPDATE CASCADE ON DELETE SET NULL
 );
 `
+
+const cycleNumberMigrationSQL = `
+ALTER TABLE Cycle ADD COLUMN cycleNumber INTEGER NOT NULL DEFAULT 0;
+`

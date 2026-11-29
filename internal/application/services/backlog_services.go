@@ -74,8 +74,8 @@ func (s *BacklogSyncService) ApplyExtraction(projectID int64, cycleNumber int, r
 		dateCompact = time.Now().UTC().Format("20060102")
 	}
 	cycleStr := fmt.Sprintf("%03d", cycleNumber)
-	ataRef := fmt.Sprintf("ata-%s-%s", referenceDate, cycleStr)
-	esmRef := fmt.Sprintf("esm-%s-%s", referenceDate, cycleStr)
+	ataRef := fmt.Sprintf("ata-%s-%s", dateCompact, cycleStr)
+	esmRef := fmt.Sprintf("esm-%s-%s", dateCompact, cycleStr)
 
 	for _, ni := range resp.NewItems {
 		nat := strings.ToUpper(strings.TrimSpace(ni.Nature))
@@ -143,7 +143,7 @@ func (s *BacklogSyncService) ApplyExtraction(projectID int64, cycleNumber int, r
 		}
 		existing.Status = strings.TrimSpace(ui.Status)
 		if enums.NormalizeStatus(existing.Status) == "concluido" && existing.Deliver == "" {
-			existing.Deliver = fmt.Sprintf("leg-%s-%s", referenceDate, cycleStr)
+			existing.Deliver = fmt.Sprintf("leg-%s-%s", dateCompact, cycleStr)
 		}
 		existing.UpdatedAt = now
 		if err := s.backlogRepo.Update(*existing); err != nil {
@@ -175,9 +175,44 @@ func (s *BacklogReplayService) Replay(docsRoot string, cfg entities.MedeConfigMo
 
 	esmDir := filepath.Join(docsRoot, cfg.Directories.SystemMaintenanceSpecifications)
 	esmFiles, _ := s.fsRepo.ListFiles(esmDir, []string{".md"})
-	sort.Strings(esmFiles)
+	legDir := filepath.Join(docsRoot, cfg.Directories.DeliveryLog)
+	legFiles, _ := s.fsRepo.ListFiles(legDir, []string{".md"})
+
+	type replayDoc struct {
+		path      string
+		kindOrder int // 0 = esm, 1 = leg
+		cycleNum  int
+		dateKey   string
+		base      string
+	}
+	var docs []replayDoc
 	for _, f := range esmFiles {
-		content, err := s.fsRepo.ReadFile(f)
+		d, c := parseHistoricalSortKey(f)
+		docs = append(docs, replayDoc{path: f, kindOrder: 0, cycleNum: c, dateKey: d, base: filepath.Base(f)})
+	}
+	for _, f := range legFiles {
+		d, c := parseHistoricalSortKey(f)
+		docs = append(docs, replayDoc{path: f, kindOrder: 1, cycleNum: c, dateKey: d, base: filepath.Base(f)})
+	}
+	sort.Slice(docs, func(i, j int) bool {
+		a, b := docs[i], docs[j]
+		if a.cycleNum > 0 && b.cycleNum > 0 && a.cycleNum != b.cycleNum {
+			return a.cycleNum < b.cycleNum
+		}
+		if a.dateKey != "" && b.dateKey != "" && a.dateKey != b.dateKey {
+			return a.dateKey < b.dateKey
+		}
+		if a.cycleNum != b.cycleNum {
+			return a.cycleNum < b.cycleNum
+		}
+		if a.kindOrder != b.kindOrder {
+			return a.kindOrder < b.kindOrder
+		}
+		return a.base < b.base
+	})
+
+	for _, doc := range docs {
+		content, err := s.fsRepo.ReadFile(doc.path)
 		if err != nil {
 			continue
 		}
@@ -185,47 +220,29 @@ func (s *BacklogReplayService) Replay(docsRoot string, cfg entities.MedeConfigMo
 			if len(tbl.Headers) < 2 {
 				continue
 			}
-			idIdx, statusIdx := -1, -1
+			idIdx, statusIdx, deliverCycleIdx := -1, -1, -1
 			for i, h := range tbl.Headers {
 				lh := strings.ToLower(strings.TrimSpace(h))
-				if lh == "id" {
+				switch lh {
+				case "id":
 					idIdx = i
-				} else if lh == "status" {
+				case "status", "situação", "situacao", "situação atual", "situacao atual":
 					statusIdx = i
+				case "ciclo de entrega", "delivery cycle":
+					deliverCycleIdx = i
 				}
 			}
 			if idIdx >= 0 && statusIdx >= 0 {
 				for _, r := range tbl.Rows {
-					if idIdx < len(r) && statusIdx < len(r) && !shared.IsEmptyCell(r[idIdx]) {
+					if idIdx < len(r) && statusIdx < len(r) && !shared.IsEmptyCell(r[idIdx]) && !shared.IsEmptyCell(r[statusIdx]) {
 						state[strings.TrimSpace(r[idIdx])] = strings.TrimSpace(r[statusIdx])
 					}
 				}
-			}
-		}
-	}
-
-	legDir := filepath.Join(docsRoot, cfg.Directories.DeliveryLog)
-	legFiles, _ := s.fsRepo.ListFiles(legDir, []string{".md"})
-	sort.Strings(legFiles)
-	for _, f := range legFiles {
-		content, err := s.fsRepo.ReadFile(f)
-		if err != nil {
-			continue
-		}
-		for _, tbl := range shared.ExtractMarkdownTables(content) {
-			idIdx, statusIdx := -1, -1
-			for i, h := range tbl.Headers {
-				lh := strings.ToLower(strings.TrimSpace(h))
-				if lh == "id" {
-					idIdx = i
-				} else if lh == "status" {
-					statusIdx = i
-				}
-			}
-			if idIdx >= 0 && statusIdx >= 0 {
+			} else if doc.kindOrder == 1 && idIdx >= 0 && deliverCycleIdx >= 0 {
+				// Legacy LEG "## Entregas" tables had no Status column; rows with a delivery cycle are Concluído.
 				for _, r := range tbl.Rows {
-					if idIdx < len(r) && statusIdx < len(r) && !shared.IsEmptyCell(r[idIdx]) {
-						state[strings.TrimSpace(r[idIdx])] = strings.TrimSpace(r[statusIdx])
+					if idIdx < len(r) && deliverCycleIdx < len(r) && !shared.IsEmptyCell(r[idIdx]) && !shared.IsEmptyCell(r[deliverCycleIdx]) {
+						state[strings.TrimSpace(r[idIdx])] = string(enums.BacklogStatusConcluido)
 					}
 				}
 			}
@@ -233,6 +250,25 @@ func (s *BacklogReplayService) Replay(docsRoot string, cfg entities.MedeConfigMo
 	}
 
 	return state, nil
+}
+
+var (
+	histDateDashRe    = regexp.MustCompile(`(\d{4})-(\d{2})-(\d{2})`)
+	histDateCompactRe = regexp.MustCompile(`-(\d{8})(?:-|\.)`)
+	histCycleNumRe    = regexp.MustCompile(`-(\d{2,3})(?:-[^/\\]+)?\.md$`)
+)
+
+func parseHistoricalSortKey(path string) (dateKey string, cycleNum int) {
+	base := filepath.Base(path)
+	if m := histDateDashRe.FindStringSubmatch(base); m != nil {
+		dateKey = m[1] + m[2] + m[3]
+	} else if m := histDateCompactRe.FindStringSubmatch(base); m != nil {
+		dateKey = m[1]
+	}
+	if m := histCycleNumRe.FindStringSubmatch(base); m != nil {
+		cycleNum, _ = strconv.Atoi(m[1])
+	}
+	return dateKey, cycleNum
 }
 
 type ConsistencyResult struct {
@@ -295,7 +331,7 @@ func (s *ConsistencyCheckerService) Check(replayedState map[string]string, curre
 }
 
 func (s *ConsistencyCheckerService) checkIndicators(currentState map[string]string, content string) []string {
-	concl, inProg, pend := 0, 0, 0
+	concl, inProg, pend, canc := 0, 0, 0, 0
 	for _, st := range currentState {
 		switch enums.NormalizeStatus(st) {
 		case "concluido":
@@ -304,6 +340,8 @@ func (s *ConsistencyCheckerService) checkIndicators(currentState map[string]stri
 			inProg++
 		case "pendente", "aguardando", "aguardando formalizacao":
 			pend++
+		case "cancelado":
+			canc++
 		}
 	}
 
@@ -315,6 +353,7 @@ func (s *ConsistencyCheckerService) checkIndicators(currentState map[string]stri
 		{"Itens concluidos", "Itens conclu", concl},
 		{"Itens em andamento", "Itens em andamento", inProg},
 		{"Itens pendentes", "Itens pendentes", pend},
+		{"Itens cancelados", "Itens cancelados", canc},
 	}
 
 	var issues []string

@@ -5,9 +5,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mozaru/mede-cli/internal/infrastructure/db"
 	"github.com/mozaru/mede-cli/internal/infrastructure/repositories"
+	"github.com/mozaru/mede-cli/internal/shared"
 )
 
 func setupSprint3Env(t *testing.T) (string, *CycleService, *ChangesService, *ValidateService) {
@@ -127,5 +129,99 @@ func TestValidateCausalConsistency(t *testing.T) {
 	res, msg, err := validateSvc.Validate(true)
 	if err != nil || !res.OK {
 		t.Fatalf("expected valid causal consistency, got ok=%v msg=%s err=%v", res.OK, msg, err)
+	}
+}
+
+func TestValidateReplayCancelledInProgressAndLegacyEntregas(t *testing.T) {
+	root, _, _, validateSvc := setupSprint3Env(t)
+	fsRepo := repositories.NewFileSystemRepository(root)
+
+	_ = fsRepo.WriteFile(filepath.Join(root, "docs", "entendimento-inicial.md"), `# Entendimento Inicial
+| ID | Tipo | Nome | Origem | Status |
+| --- | --- | --- | --- | --- |
+| DEI-20261128-001-RF-BLI-0001 | RF | Login | entendimento-inicial | Pendente |
+| DEI-20261128-001-AR-EVO-0001 | AR | Familia | entendimento-inicial | Aguardando |
+`)
+	_ = fsRepo.WriteFile(filepath.Join(root, "docs", "especificacao-manutencao-sistema", "esm-20261128-025-slug.md"), `# ESM
+| ID | Natureza | Tipo | Nome | Origem | Entrega | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| ESM-20261128-025-RF-EVO-0001 | RF | EVO | Painel | ata-025 | | Em andamento |
+`)
+	// Legacy LEG 025 without Status column in ## Entregas
+	_ = fsRepo.WriteFile(filepath.Join(root, "docs", "log-entregas", "leg-20261128-025-slug.md"), `# Registro de Entrega — Ciclo 025
+## Entregas
+| ID | Tipo | Nome | Origem | Ciclo de Entrega | Observação |
+| --- | --- | --- | --- | --- | --- |
+| DEI-20261128-001-RF-BLI-0001 | RF/BLI | Login | entendimento-inicial | leg-20261128-025 | ata-025 |
+`)
+	// New LEG 026 with Cancelados + Em andamento
+	_ = fsRepo.WriteFile(filepath.Join(root, "docs", "log-entregas", "leg-20261129-026.md"), `# Registro de Entrega — Ciclo 026
+## Cancelados
+| ID | Tipo | Nome | Origem | Status | Observação |
+| --- | --- | --- | --- | --- | --- |
+| DEI-20261128-001-AR-EVO-0001 | AR/EVO | Familia | entendimento-inicial | Cancelado | ata-026 |
+`)
+	_ = fsRepo.WriteFile(filepath.Join(root, "docs", "situacao-atual.md"), `# Situação Atual
+**Itens concluídos:** 1
+**Itens em andamento:** 1
+**Itens pendentes:** 0
+**Itens cancelados:** 1
+
+<!-- BEGIN-TABELA_SITUACAO_ATUAL -->
+| ID | Descrição | Tags | Ata | Origem | Entrega | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| DEI-20261128-001-RF-BLI-0001 | Login | | ata-001 | entendimento-inicial | leg-20261128-025 | Concluído |
+| DEI-20261128-001-AR-EVO-0001 | Familia | | ata-026 | entendimento-inicial | | Cancelado |
+| ESM-20261128-025-RF-EVO-0001 | Painel | | ata-025 | ata-025 | | Em andamento |
+<!-- END-TABELA_SITUACAO_ATUAL -->
+`)
+
+	res, msg, err := validateSvc.Validate(true)
+	if err != nil || !res.OK {
+		t.Fatalf("expected valid causal consistency with cancelled/in-progress/legacy entregas, got ok=%v msg=%s err=%v", res.OK, msg, err)
+	}
+}
+
+func TestCycleNumberRemainsConsistentAfterAtaCreated(t *testing.T) {
+	root, cycleSvc, _, _ := setupSprint3Env(t)
+	fsRepo := repositories.NewFileSystemRepository(root)
+
+	// Pre-existing cycle 001 ata
+	_ = fsRepo.WriteFile(filepath.Join(root, "docs", "atas-de-reuniao", "ata-20261128-001.md"), "# ATA 001\n")
+
+	ctx := t.Context()
+	if _, err := cycleSvc.StartCycle(ctx, "Ciclo 002", nil, true, false); err != nil {
+		t.Fatalf("StartCycle: %v", err)
+	}
+	proj, _ := cycleSvc.projectRepo.GetFirst()
+	curCycle, err := cycleSvc.cycleRepo.GetCurrent(proj.ID)
+	if err != nil || curCycle == nil || curCycle.CycleNumber != 2 {
+		t.Fatalf("expected CycleNumber=2, got %+v (err=%v)", curCycle, err)
+	}
+
+	// Simulate phase 2 (ATA) already written to disk with AAAAMMDD-002 format
+	ata002 := filepath.Join(root, "docs", "atas-de-reuniao", "ata-"+time.Now().UTC().Format("20060102")+"-002.md")
+	_ = fsRepo.WriteFile(ata002, "# ATA 002\n")
+
+	// Advance to phase 5 (GENERATE_DELIVERY_LOG) and verify prompt still has Ciclo 002, not 003
+	legPhase, err := cycleSvc.phaseRepo.GetByIndex(curCycle.ID, 5)
+	if err != nil || legPhase == nil {
+		t.Fatalf("GetByIndex(5): %v", err)
+	}
+	if !strings.HasSuffix(legPhase.OutputFile, "-002.md") || strings.Contains(legPhase.OutputFile, time.Now().UTC().Format("2006-01-02")) {
+		t.Fatalf("expected leg OutputFile to use AAAAMMDD-002.md, got %s", legPhase.OutputFile)
+	}
+
+	// Simulate ProcessPhaseResponse for phase 5 (GENERATE_DELIVERY_LOG) and verify Ciclo 002 (not 003)
+	rawCfg, _ := fsRepo.ReadFile(filepath.Join(root, "mede.config.json"))
+	cfg, _ := shared.ParseMedeConfig(rawCfg)
+	legDiff := "@@ -0,0 +1,1 @@\n+# Registro de Entrega — Ciclo <!-- BEGIN-CICLO_CORRENTE --><!-- END-CICLO_CORRENTE -->"
+	cs, err := cycleSvc.phaseConvSvc.ProcessPhaseResponse(proj, cfg, curCycle, legPhase, "prompt", legDiff)
+	if err != nil {
+		t.Fatalf("ProcessPhaseResponse: %v", err)
+	}
+	chunks, err := cycleSvc.phaseConvSvc.chunkRepo.List(cs.ID)
+	if err != nil || len(chunks) == 0 || !strings.Contains(chunks[0].ChangeContent, "<!-- BEGIN-CICLO_CORRENTE -->002<!-- END-CICLO_CORRENTE -->") {
+		t.Fatalf("expected LEG output to contain Ciclo 002 (not 003), got: %+v (err=%v)", chunks, err)
 	}
 }

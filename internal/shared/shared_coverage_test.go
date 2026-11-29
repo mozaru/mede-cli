@@ -140,6 +140,18 @@ func TestPromptPlaceholderBuilderFull(t *testing.T) {
 	if !strings.Contains(placeholders["##TABELA_ENTREGUES##"], "ESM-20261101-001-RF-EVO-0001") {
 		t.Fatalf("expected delivered table to include item 1: %s", placeholders["##TABELA_ENTREGUES##"])
 	}
+	if !strings.Contains(placeholders["##TABELA_ENTREGUES##"], "Concluído") {
+		t.Fatalf("expected delivered table to include Status column: %s", placeholders["##TABELA_ENTREGUES##"])
+	}
+	if !strings.Contains(placeholders["##TABELA_EM_ANDAMENTO##"], "ESM-20261101-001-NF-COR-0002") {
+		t.Fatalf("expected in-progress table to include item 2: %s", placeholders["##TABELA_EM_ANDAMENTO##"])
+	}
+	if !strings.Contains(placeholders["##TABELA_CANCELADOS##"], "ESM-20261128-002-RN-AJU-0004") {
+		t.Fatalf("expected cancelled table to include item 4: %s", placeholders["##TABELA_CANCELADOS##"])
+	}
+	if placeholders["##TOTAL_CANCELADOS##"] != "1" || placeholders["##TOTAL_EM_ANDAMENTO##"] != "1" {
+		t.Fatalf("unexpected totals: canc=%s inProg=%s", placeholders["##TOTAL_CANCELADOS##"], placeholders["##TOTAL_EM_ANDAMENTO##"])
+	}
 	if !strings.Contains(placeholders["##TABELA_NOVOS_CICLO##"], "ESM-20261128-002-RF-EVO-0003") {
 		t.Fatalf("expected new cycle table to include item 3: %s", placeholders["##TABELA_NOVOS_CICLO##"])
 	}

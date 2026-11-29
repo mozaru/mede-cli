@@ -240,6 +240,7 @@ func (s *CycleService) BeginInitialization(projectID int64, cfg entities.MedeCon
 	err = s.uow.Transactional(func() error {
 		c, err := s.cycleRepo.Insert(entities.Cycle{
 			ProjectID:         projectID,
+			CycleNumber:       1,
 			Status:            enums.CycleStatusOpen,
 			CurrentPhaseIndex: 1,
 			PhaseCount:        3,
@@ -291,8 +292,9 @@ func (s *CycleService) Begin(projectID int64, cfg entities.MedeConfigModel) (*en
 
 	nowTime := time.Now().UTC()
 	now := nowTime.Format(time.RFC3339)
-	dtStr := nowTime.Format("2006-01-02")
-	cycleNum := fmt.Sprintf("%03d", s.phaseConvSvc.ComputeCycleNumber(cfg))
+	dtStr := nowTime.Format("20060102")
+	cycleNumberInt := s.phaseConvSvc.ComputeCycleNumber(cfg)
+	cycleNum := fmt.Sprintf("%03d", cycleNumberInt)
 
 	histPath := func(dir, prefix string) string {
 		return filepath.Join(s.projectRoot, cfg.DocsRoot, dir, fmt.Sprintf("%s-%s-%s.md", prefix, dtStr, cycleNum))
@@ -320,6 +322,7 @@ func (s *CycleService) Begin(projectID int64, cfg entities.MedeConfigModel) (*en
 	err = s.uow.Transactional(func() error {
 		c, err := s.cycleRepo.Insert(entities.Cycle{
 			ProjectID:         projectID,
+			CycleNumber:       cycleNumberInt,
 			Status:            enums.CycleStatusOpen,
 			CurrentPhaseIndex: 1,
 			PhaseCount:        12,

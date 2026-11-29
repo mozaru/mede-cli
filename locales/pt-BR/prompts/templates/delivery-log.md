@@ -47,6 +47,22 @@ Descrever de forma analítica:
 
 ---
 
+## Em andamento
+
+<!-- BEGIN-TABELA_EM_ANDAMENTO -->
+(dados gerados pela aplicação)
+<!-- END-TABELA_EM_ANDAMENTO -->
+
+---
+
+## Cancelados
+
+<!-- BEGIN-TABELA_CANCELADOS -->
+(dados gerados pela aplicação)
+<!-- END-TABELA_CANCELADOS -->
+
+---
+
 ## Documentos
 
 Listar os principais documentos que sustentam este registro, com base no contexto recebido nesta fase.
@@ -56,7 +72,9 @@ Listar os principais documentos que sustentam este registro, com base no context
 ## Estatística
 
 <!-- BEGIN-TOTAL_ENTREGUES --><!-- END-TOTAL_ENTREGUES --> itens entregues no total  
+<!-- BEGIN-TOTAL_EM_ANDAMENTO --><!-- END-TOTAL_EM_ANDAMENTO --> itens em andamento  
 <!-- BEGIN-TOTAL_PENDENTES --><!-- END-TOTAL_PENDENTES --> itens pendentes  
+<!-- BEGIN-TOTAL_CANCELADOS --><!-- END-TOTAL_CANCELADOS --> itens cancelados  
 <!-- BEGIN-TOTAL_ENTREGUES_CICLO --><!-- END-TOTAL_ENTREGUES_CICLO --> entregues neste ciclo  
 <!-- BEGIN-NOVOS_CICLO --><!-- END-NOVOS_CICLO --> novos itens neste ciclo  
 Percentual de entrega: <!-- BEGIN-PERCENTUAL_ENTREGA --><!-- END-PERCENTUAL_ENTREGA -->

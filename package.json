@@ -1,6 +1,6 @@
 {
   "name": "mede-cli",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "MEDE-CLI v2.0 — Binário Go + Servidor MCP stdio para evolução documental causal supervisionada segundo a metodologia MEDE.",
   "type": "module",
   "bin": {

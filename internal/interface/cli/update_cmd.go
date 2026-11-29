@@ -52,19 +52,65 @@ func resolveUpdateURL() string {
 	if u := strings.TrimSpace(os.Getenv("MEDE_UPDATE_URL")); u != "" {
 		return u
 	}
-	return "https://api.github.com/repos/mozaru/mede-cli/releases/latest"
+	return "https://mede.11tech.com.br/api/releases/latest"
 }
 
-func fetchLatestRelease(currentVersion string, timeout time.Duration) (*githubRelease, error) {
-	if timeout <= 0 {
-		timeout = 10 * time.Second
+func resolveUpdateCandidates() []string {
+	if u := strings.TrimSpace(os.Getenv("MEDE_UPDATE_URL")); u != "" {
+		return []string{u}
 	}
+	return []string{
+		"https://mede.11tech.com.br/api/releases/latest",
+		"https://mede.11tech.com.br/downloads/SHA256SUMS",
+		"https://api.github.com/repos/mozaru/mede-cli/releases/latest",
+	}
+}
+
+func parseReleaseFromSHA256SUMS(body, baseDownloadsURL string) (*githubRelease, error) {
+	baseDownloadsURL = strings.TrimRight(baseDownloadsURL, "/")
+	var assets []releaseAsset
+	version := ""
+	for _, line := range strings.Split(body, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 {
+			continue
+		}
+		name := strings.TrimPrefix(fields[1], "*")
+		if !strings.HasPrefix(name, "mede-cli-") {
+			continue
+		}
+		if version == "" {
+			rest := strings.TrimPrefix(name, "mede-cli-")
+			if parts := strings.SplitN(rest, "-", 2); len(parts) == 2 && parts[0] != "" {
+				version = parts[0]
+			}
+		}
+		assets = append(assets, releaseAsset{
+			Name:               name,
+			BrowserDownloadURL: baseDownloadsURL + "/" + name,
+		})
+	}
+	if version == "" || len(assets) == 0 {
+		return nil, fmt.Errorf("nenhuma release válida encontrada em SHA256SUMS")
+	}
+	assets = append(assets, releaseAsset{
+		Name:               "SHA256SUMS",
+		BrowserDownloadURL: baseDownloadsURL + "/SHA256SUMS",
+	})
+	return &githubRelease{
+		TagName: "v" + strings.TrimPrefix(version, "v"),
+		HTMLURL: "https://mede.11tech.com.br/download",
+		Assets:  assets,
+	}, nil
+}
+
+func fetchReleaseFromURL(url, currentVersion string, timeout time.Duration) (*githubRelease, error) {
 	client := &http.Client{Timeout: timeout}
-	req, err := http.NewRequest(http.MethodGet, resolveUpdateURL(), nil)
+	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("Accept", "application/vnd.github+json, application/json, text/plain")
 	req.Header.Set("User-Agent", "mede-cli/"+currentVersion)
 
 	resp, err := client.Do(req)
@@ -77,11 +123,35 @@ func fetchLatestRelease(currentVersion string, timeout time.Duration) (*githubRe
 		return nil, fmt.Errorf("registro retornou HTTP %d", resp.StatusCode)
 	}
 
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	if strings.HasSuffix(url, "/SHA256SUMS") {
+		baseURL := strings.TrimSuffix(url, "/SHA256SUMS")
+		return parseReleaseFromSHA256SUMS(string(raw), baseURL)
+	}
+
 	var payload githubRelease
-	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
+	if err := json.Unmarshal(raw, &payload); err != nil {
 		return nil, err
 	}
 	return &payload, nil
+}
+
+func fetchLatestRelease(currentVersion string, timeout time.Duration) (*githubRelease, error) {
+	if timeout <= 0 {
+		timeout = 10 * time.Second
+	}
+	var lastErr error
+	for _, u := range resolveUpdateCandidates() {
+		rel, err := fetchReleaseFromURL(u, currentVersion, timeout)
+		if err == nil {
+			return rel, nil
+		}
+		lastErr = err
+	}
+	return nil, lastErr
 }
 
 // compareSemver returns -1 if a < b, 0 if a == b, 1 if a > b.
@@ -138,12 +208,16 @@ func checkForUpdatesWithTimeout(currentVersion string, timeout time.Duration) (*
 
 func selectReleaseAsset(assets []releaseAsset, version, goos, goarch string) (*releaseAsset, *releaseAsset) {
 	ext := ".tar.gz"
+	rawExt := ""
 	if goos == "windows" {
 		ext = ".zip"
+		rawExt = ".exe"
 	}
 	cleanVer := strings.TrimPrefix(strings.TrimSpace(version), "v")
-	exactName := fmt.Sprintf("mede-cli_%s_%s_%s%s", cleanVer, goos, goarch, ext)
-	suffix := fmt.Sprintf("_%s_%s%s", goos, goarch, ext)
+	exactArchive := fmt.Sprintf("mede-cli_%s_%s_%s%s", cleanVer, goos, goarch, ext)
+	exactRaw := fmt.Sprintf("mede-cli-%s-%s-%s%s", cleanVer, goos, goarch, rawExt)
+	archiveSuffix := fmt.Sprintf("_%s_%s%s", goos, goarch, ext)
+	rawSuffix := fmt.Sprintf("-%s-%s%s", goos, goarch, rawExt)
 
 	var target *releaseAsset
 	var checksums *releaseAsset
@@ -152,9 +226,9 @@ func selectReleaseAsset(assets []releaseAsset, version, goos, goarch string) (*r
 		if a.Name == "SHA256SUMS" || a.Name == "checksums.txt" {
 			checksums = a
 		}
-		if a.Name == exactName {
+		if a.Name == exactArchive || a.Name == exactRaw {
 			target = a
-		} else if target == nil && strings.HasSuffix(a.Name, suffix) {
+		} else if target == nil && (strings.HasSuffix(a.Name, archiveSuffix) || strings.HasSuffix(a.Name, rawSuffix)) {
 			target = a
 		}
 	}
@@ -197,6 +271,9 @@ func verifySHA256(data []byte, checksumsBody []byte, assetName string) error {
 }
 
 func extractBinaryFromArchive(archiveBytes []byte, assetName, goos string) ([]byte, error) {
+	if !strings.HasSuffix(assetName, ".zip") && !strings.HasSuffix(assetName, ".tar.gz") && !strings.HasSuffix(assetName, ".tgz") {
+		return archiveBytes, nil
+	}
 	targetBin := "mede-cli"
 	if goos == "windows" {
 		targetBin = "mede-cli.exe"

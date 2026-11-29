@@ -101,7 +101,7 @@ func TestLlmTuiFilesAndConfigServices(t *testing.T) {
 	if _, err := filesSvc.List(false); err != nil {
 		t.Fatalf("FilesService.List: %v", err)
 	}
-	ataFile := filepath.Join(root, "docs", "atas-de-reuniao", "ata-"+time.Now().Format("2006-01-02")+"-001.md")
+	ataFile := filepath.Join(root, "docs", "atas-de-reuniao", "ata-"+time.Now().Format("20060102")+"-001.md")
 	if _, err := filesSvc.Cat(ataFile, false); err != nil {
 		t.Fatalf("FilesService.Cat: %v", err)
 	}

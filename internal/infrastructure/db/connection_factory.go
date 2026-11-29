@@ -89,6 +89,7 @@ func runMigrations(conn *sql.DB) error {
 	}{
 		{1, initialSchemaSQL},
 		{2, operationalEventSchemaSQL},
+		{3, cycleNumberMigrationSQL},
 	}
 
 	for _, m := range migrations {

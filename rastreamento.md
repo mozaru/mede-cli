@@ -232,3 +232,86 @@ Pendências: Publicação em produção. Site sem scripts configurados de lint o
 ## Logo da 11Tech no rodapé — 2026-11-28
 
 O rodapé passou a usar `11Tech_Rosto.svg` nas cores originais. O build gerou 63 páginas, e o HTML em português e inglês foi verificado para confirmar o SVG e a ausência do filtro de branqueamento. Os dois testes existentes passaram. Alteração local, sem ciclo MEDE.
+
+---
+
+## Correções de bugs do LEG, replay/validate e nomenclatura de artefatos — 2026-11-29
+
+```text
+Data/hora: 2026-11-29T09:20:00-03:00
+Solicitação: Corrigir problemas relatados no mede-cli/MCP (LEG sem suporte a Cancelado e Em andamento, cabeçalho de ciclo do LEG um número à frente, nomenclatura tipo-AAAA-MM-DD-NNN.md vs AAAAMMDD-NNN, e mede_validate falhando em itens antigos).
+Decisões:
+- Persistido `cycleNumber` na entidade `Cycle` (migração SQLite v3 + fallback em `PhaseConversationService.resolveCycleNumber`) para evitar incremento após geração da ata no mesmo ciclo.
+- Padronizados nomes de artefatos históricos gerados por `CycleService.Begin` e referências em `BacklogSyncService` para `AAAAMMDD-NNN`.
+- Adicionados blocos determinísticos `TABELA_EM_ANDAMENTO`, `TABELA_CANCELADOS`, `TOTAL_EM_ANDAMENTO`, `TOTAL_CANCELADOS` e coluna `Status` em `TABELA_ENTREGUES` nos templates e `PromptPlaceholderBuilder`, alinhando `countPending` com `aguardando formalizacao`.
+- Atualizado `BacklogReplayService.Replay` para ordenar arquivos históricos por número de ciclo/data normalizada (suportando `AAAAMMDD`, `AAAA-MM-DD` e `-slug`), inferir `Concluído` em tabelas legadas de `## Entregas` sem coluna `Status`, e validar `Itens cancelados` em `ConsistencyCheckerService`.
+Arquivos afetados:
+- internal/domain/entities/entities.go
+- internal/infrastructure/db/{migrations.go,connection_factory.go,db_test.go}
+- internal/infrastructure/repositories/cycle_repositories.go
+- internal/application/services/{cycle_service.go,phase_conversation_service.go,backlog_services.go,services_coverage_test.go,sprint3_test.go}
+- internal/shared/{prompt_placeholder_builder.go,shared_coverage_test.go}
+- internal/interface/cli/cli_commands_test.go
+- locales/{pt-BR,en-US}/prompts/templates/delivery-log.md
+- locales/pt-BR/prompts/system/delivery-log.md
+Comandos executados:
+- gofmt -s -w cmd internal locales
+- CGO_ENABLED=0 go vet ./...
+- CGO_ENABLED=0 go test -count=1 ./...
+- CGO_ENABLED=0 go build -o bin/mede-cli.exe ./cmd/mede-cli
+Resultado: Todos os pacotes passaram sem falhas (`go test -count=1 ./...`) e o binário `bin/mede-cli.exe` foi compilado com sucesso.
+Pendências: Nenhuma.
+```
+
+---
+
+## Ciclo 010 — Release v2.1.0 (tentativa de execução do ciclo MEDE) — 2026-11-29
+
+```text
+Data/hora: 2026-11-29T09:22:00-03:00
+Solicitação: Gerar nova minor version (2.1.0) com memory-stage-010.md, atualização de CHANGELOG.md e execução de ciclo MEDE.
+Decisões:
+- Versão incrementada para 2.1.0 em cmd/mede-cli/main.go e package.json.
+- CHANGELOG.md atualizado com a seção [2.1.0] - 2026-11-29.
+- Criado memory-stage-010.md com o detalhamento técnico e decisões do ciclo.
+Arquivos afetados:
+- cmd/mede-cli/main.go
+- package.json
+- CHANGELOG.md
+- memory-stage-010.md
+- bin/mede-cli.exe
+Comandos executados:
+- gofmt -s -w cmd internal locales
+- CGO_ENABLED=0 go vet ./...
+- CGO_ENABLED=0 go test -count=1 ./...
+- CGO_ENABLED=0 go build -o bin/mede-cli.exe ./cmd/mede-cli
+- mede-cli cycle -p "encerramos uma entrega; todos os elementos realizados nesta entrega estão no arquivo em anexo" -f memory-stage-010.md
+- mede-cli status
+- mede-cli rollback
+Resultado: Build e testes 100% aprovados; execução automática do ciclo MEDE falhou com HTTP 401 (`invalid_api_key`) no provedor configurado; realizado `mede-cli rollback` para não deixar ciclo aberto inconsistente.
+Pendências: Configurar API key válida no ambiente (ou executar o ciclo em modo guiado) e rodar `mede-cli cycle ...`, `mede-cli approve -a`, `mede-cli validate` e `mede-cli commit`.
+```
+
+---
+
+## Correção de `check` e `update` contra `https://mede.11tech.com.br/` — 2026-11-29
+
+```text
+Data/hora: 2026-11-29T09:28:40-03:00
+Solicitação: Corrigir erro HTTP 404 em `mede-cli check` e `mede-cli update` apontando para `https://mede.11tech.com.br/`.
+Decisões:
+- `update_cmd.go` atualizado para consultar `https://mede.11tech.com.br/api/releases/latest`, com fallback automático para `https://mede.11tech.com.br/downloads/SHA256SUMS` (e suporte a download/verificação SHA-256 de binários diretos `mede-cli-<ver>-<os>-<arch>[.exe]`) e GitHub Releases.
+- `cmd/mede-web/main.go` atualizado para expor `GET /api/releases/latest` a partir de `downloads/SHA256SUMS`.
+Arquivos afetados:
+- internal/interface/cli/{update_cmd,update_cmd_test}.go
+- cmd/mede-web/main.go
+- CHANGELOG.md, memory-stage-010.md
+Comandos executados:
+- gofmt -s -w cmd internal locales
+- CGO_ENABLED=0 go vet ./...
+- CGO_ENABLED=0 go test -count=1 ./...
+- CGO_ENABLED=0 go build -o bin/mede-cli.exe ./cmd/mede-cli
+- .\bin\mede-cli.exe check
+Resultado: Todos os testes passaram; `.\bin\mede-cli.exe check` consultou `https://mede.11tech.com.br/downloads/SHA256SUMS` com sucesso (HTTP 200).
+Pendências: Publicar a imagem/release 2.1.0 no servidor para que `SHA256SUMS` passe a anunciar `2.1.0`.
+```

@@ -66,6 +66,7 @@ type BacklogInterventionCounters struct {
 type Cycle struct {
 	ID                int64
 	ProjectID         int64
+	CycleNumber       int
 	Status            string
 	CurrentPhaseIndex int
 	PhaseCount        int
