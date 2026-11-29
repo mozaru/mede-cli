@@ -315,3 +315,23 @@ Comandos executados:
 Resultado: Todos os testes passaram; `.\bin\mede-cli.exe check` consultou `https://mede.11tech.com.br/downloads/SHA256SUMS` com sucesso (HTTP 200).
 Pendências: Publicar a imagem/release 2.1.0 no servidor para que `SHA256SUMS` passe a anunciar `2.1.0`.
 ```
+
+---
+
+## Desativação do GitHub Pages — 2026-11-29
+
+```text
+Data/hora: 2026-11-29T09:40:45-03:00
+Solicitação: Impedir publicação do site no GitHub Pages e remover o build automático do Jekyll que falhava no push.
+Decisões:
+- Desativado o GitHub Pages no repositório `mozaru/mede-cli` via API (`DELETE /repos/mozaru/mede-cli/pages`).
+- Removido `.github/workflows/deploy-pages.yml` (o site oficial permanece publicado apenas via `deploy.yml` em `https://mede.11tech.com.br/`).
+Arquivos afetados:
+- .github/workflows/deploy-pages.yml (removido)
+- rastreamento.md
+Comandos executados:
+- gh api -X DELETE repos/mozaru/mede-cli/pages
+- git rm .github/workflows/deploy-pages.yml
+Resultado: GitHub Pages desativado e workflow removido.
+Pendências: Nenhuma.
+```
