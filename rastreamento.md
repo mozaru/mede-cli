@@ -335,3 +335,26 @@ Comandos executados:
 Resultado: GitHub Pages desativado e workflow removido.
 Pendências: Nenhuma.
 ```
+
+---
+
+## Atualização da versão para `2.1.0` no website, Dockerfile e `deploy.yml` — 2026-11-29
+
+```text
+Data/hora: 2026-11-29T09:49:10-03:00
+Solicitação: Atualizar a versão exibida e empacotada no site (`https://mede.11tech.com.br/`) de `2.0.0` para `2.1.0`.
+Decisões:
+- Atualizadas as páginas `website/src/pages/download.astro` e `website/src/pages/en/download.astro`, além de `Dockerfile` (`ARG VERSION=2.1.0`) e `.github/workflows/deploy.yml` (`VERSION=2.1.0`).
+Arquivos afetados:
+- website/src/pages/download.astro
+- website/src/pages/en/download.astro
+- Dockerfile
+- .github/workflows/deploy.yml
+- rastreamento.md
+Comandos executados:
+- npm --prefix website run build
+- node --test website/test/methodology.test.mjs
+- git add -A; git commit ...; git push
+Resultado: 63 páginas geradas com sucesso e 2 testes aprovados; commit e push enviados para acionar o deploy da v2.1.0 na VPS.
+Pendências: Acompanhar a conclusão do workflow `deploy.yml` no GitHub Actions.
+```

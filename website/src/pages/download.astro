@@ -8,7 +8,7 @@ import Layout from '../layouts/Layout.astro';
       <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem;">
         100% Gratuito • Open Source (Apache 2.0) • Sem Login Obrigatório
       </span>
-      <h1 style="font-size: 2.75rem; color: #fff; margin-bottom: 1rem;">Baixar MEDE-CLI v2.0.0</h1>
+      <h1 style="font-size: 2.75rem; color: #fff; margin-bottom: 1rem;">Baixar MEDE-CLI v2.1.0</h1>
       <p style="font-size: 1.15rem; opacity: 0.85; max-width: 44rem; margin: 0 auto 2rem auto;">
         Binário único nativo em Go — sem Node.js, sem compilador C++. Pronto para terminal, TUI e servidor MCP stdio.
       </p>
@@ -16,7 +16,7 @@ import Layout from '../layouts/Layout.astro';
       <div id="os-detected-box" style="display: inline-flex; flex-direction: column; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 1.5rem 2rem;">
         <div id="os-label" style="font-size: 0.95rem; opacity: 0.9;">Detectando seu sistema operacional...</div>
         <button id="primary-download-btn" type="button" class="btn btn-accent" style="font-size: 1.05rem; padding: 0.8rem 2rem; cursor: pointer;">
-          Baixar MEDE-CLI v2.0.0
+          Baixar MEDE-CLI v2.1.0
         </button>
       </div>
     </div>
@@ -49,7 +49,7 @@ import Layout from '../layouts/Layout.astro';
       </div>
 
       <!-- Todas as plataformas -->
-      <h2 style="margin-bottom: 1rem;">Todas as Plataformas (v2.0.0)</h2>
+      <h2 style="margin-bottom: 1rem;">Todas as Plataformas (v2.1.0)</h2>
       <div style="overflow-x: auto; margin-bottom: 3rem;">
         <table style="width: 100%; border-collapse: collapse;">
           <thead>
@@ -64,38 +64,38 @@ import Layout from '../layouts/Layout.astro';
             <tr>
               <td>Windows</td>
               <td>x64 (amd64)</td>
-              <td><code>mede-cli-2.0.0-windows-amd64.exe</code></td>
-              <td><a href="/downloads/mede-cli-2.0.0-windows-amd64.exe" class="direct-dl" data-platform="windows-amd64">Baixar</a></td>
+              <td><code>mede-cli-2.1.0-windows-amd64.exe</code></td>
+              <td><a href="/downloads/mede-cli-2.1.0-windows-amd64.exe" class="direct-dl" data-platform="windows-amd64">Baixar</a></td>
             </tr>
             <tr>
               <td>Windows</td>
               <td>ARM64</td>
-              <td><code>mede-cli-2.0.0-windows-arm64.exe</code></td>
-              <td><a href="/downloads/mede-cli-2.0.0-windows-arm64.exe" class="direct-dl" data-platform="windows-arm64">Baixar</a></td>
+              <td><code>mede-cli-2.1.0-windows-arm64.exe</code></td>
+              <td><a href="/downloads/mede-cli-2.1.0-windows-arm64.exe" class="direct-dl" data-platform="windows-arm64">Baixar</a></td>
             </tr>
             <tr>
               <td>Linux</td>
               <td>x64 (amd64)</td>
-              <td><code>mede-cli-2.0.0-linux-amd64</code></td>
-              <td><a href="/downloads/mede-cli-2.0.0-linux-amd64" class="direct-dl" data-platform="linux-amd64">Baixar</a></td>
+              <td><code>mede-cli-2.1.0-linux-amd64</code></td>
+              <td><a href="/downloads/mede-cli-2.1.0-linux-amd64" class="direct-dl" data-platform="linux-amd64">Baixar</a></td>
             </tr>
             <tr>
               <td>Linux</td>
               <td>ARM64</td>
-              <td><code>mede-cli-2.0.0-linux-arm64</code></td>
-              <td><a href="/downloads/mede-cli-2.0.0-linux-arm64" class="direct-dl" data-platform="linux-arm64">Baixar</a></td>
+              <td><code>mede-cli-2.1.0-linux-arm64</code></td>
+              <td><a href="/downloads/mede-cli-2.1.0-linux-arm64" class="direct-dl" data-platform="linux-arm64">Baixar</a></td>
             </tr>
             <tr>
               <td>macOS</td>
               <td>Apple Silicon (arm64)</td>
-              <td><code>mede-cli-2.0.0-darwin-arm64</code></td>
-              <td><a href="/downloads/mede-cli-2.0.0-darwin-arm64" class="direct-dl" data-platform="darwin-arm64">Baixar</a></td>
+              <td><code>mede-cli-2.1.0-darwin-arm64</code></td>
+              <td><a href="/downloads/mede-cli-2.1.0-darwin-arm64" class="direct-dl" data-platform="darwin-arm64">Baixar</a></td>
             </tr>
             <tr>
               <td>macOS</td>
               <td>Intel (amd64)</td>
-              <td><code>mede-cli-2.0.0-darwin-amd64</code></td>
-              <td><a href="/downloads/mede-cli-2.0.0-darwin-amd64" class="direct-dl" data-platform="darwin-amd64">Baixar</a></td>
+              <td><code>mede-cli-2.1.0-darwin-amd64</code></td>
+              <td><a href="/downloads/mede-cli-2.1.0-darwin-amd64" class="direct-dl" data-platform="darwin-amd64">Baixar</a></td>
             </tr>
           </tbody>
         </table>
@@ -137,10 +137,10 @@ mede-cli mcp install</code></pre>
 
   <script>
     const map = {
-      'windows-amd64': { label: 'Windows (x64)', url: '/downloads/mede-cli-2.0.0-windows-amd64.exe' },
-      'linux-amd64':   { label: 'Linux (x64)', url: '/downloads/mede-cli-2.0.0-linux-amd64' },
-      'darwin-arm64':  { label: 'macOS (Apple Silicon)', url: '/downloads/mede-cli-2.0.0-darwin-arm64' },
-      'darwin-amd64':  { label: 'macOS (Intel)', url: '/downloads/mede-cli-2.0.0-darwin-amd64' }
+      'windows-amd64': { label: 'Windows (x64)', url: '/downloads/mede-cli-2.1.0-windows-amd64.exe' },
+      'linux-amd64':   { label: 'Linux (x64)', url: '/downloads/mede-cli-2.1.0-linux-amd64' },
+      'darwin-arm64':  { label: 'macOS (Apple Silicon)', url: '/downloads/mede-cli-2.1.0-darwin-arm64' },
+      'darwin-amd64':  { label: 'macOS (Intel)', url: '/downloads/mede-cli-2.1.0-darwin-amd64' }
     };
 
     function detectPlatform() {

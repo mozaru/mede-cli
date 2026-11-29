@@ -60,7 +60,7 @@ jobs:
           file: ./Dockerfile
           push: true
           build-args: |
-            VERSION=2.0.0
+            VERSION=2.1.0
             BUILD_TIME=${{ github.sha }}
           tags: |
             ${{ steps.names.outputs.image }}:${{ github.sha }}

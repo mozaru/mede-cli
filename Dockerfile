@@ -15,7 +15,7 @@ COPY cmd/ ./cmd/
 COPY internal/ ./internal/
 COPY locales/ ./locales/
 
-ARG VERSION=2.0.0
+ARG VERSION=2.1.0
 ARG BUILD_TIME=docker
 ENV CGO_ENABLED=0
 RUN go build -ldflags "-s -w" -o /out/mede-web ./cmd/mede-web && \
